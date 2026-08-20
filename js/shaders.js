@@ -247,77 +247,132 @@ const NeuralShader = {
       // 6. STATE WAVE ANIMATIONS
       // =========================================================================
 
-      // (A) LISTENING MODE: Ultra-Fine Longitudinal Acoustic Waves Radiating from Ears
-      vec2 leftEar = vec2(0.330, 0.630);
-      vec2 rightEar = vec2(0.690, 0.630);
+      // (A) LISTENING MODE: Exact Frequency Waveform Burst Packet (Emitting horizontally from Ear Center Level)
+      vec2 leftEar = vec2(0.320, 0.585);
+      vec2 rightEar = vec2(0.680, 0.585);
       
-      vec2 dEarL = vec2((clampedUv.x - leftEar.x) * imgAspect, clampedUv.y - leftEar.y);
-      vec2 dEarR = vec2((clampedUv.x - rightEar.x) * imgAspect, clampedUv.y - rightEar.y);
+      float leftEarY = leftEar.y;
+      float rightEarY = rightEar.y;
       
-      // Longitudinal distance metric (slender Y curvature for sleek vertical acoustic lines)
-      float distEarL = length(vec2(dEarL.x, dEarL.y * 0.45));
-      float distEarR = length(vec2(dEarR.x, dEarR.y * 0.45));
-
-      // Angular & vertical envelope (flatter longitudinal brackets facing outward)
-      float angleEarL = atan(dEarL.y * 0.45, -dEarL.x);
-      float arcMaskL = smoothstep(-0.20, 0.45, cos(angleEarL)) * step(clampedUv.x, leftEar.x + 0.02) * smoothstep(0.11, 0.03, abs(dEarL.y));
-
-      float angleEarR = atan(dEarR.y * 0.45, dEarR.x);
-      float arcMaskR = smoothstep(-0.20, 0.45, cos(angleEarR)) * step(rightEar.x - 0.02, clampedUv.x) * smoothstep(0.11, 0.03, abs(dEarR.y));
-
-      // 4 to 5 compact, ultra-fine longitudinal ripple waves
-      float waveEarL = sin(distEarL * 350.0 - t * 16.0);
-      float waveEarR = sin(distEarR * 350.0 - t * 16.0);
+      // --- Left Ear Waveform (Emitting laterally to the left, x < leftEar.x) ---
+      float dxL = leftEar.x - clampedUv.x;
+      float inLeftZone = step(0.0, dxL);
       
-      float ringEarL = pow(clamp((waveEarL - 0.76) / 0.22, 0.0, 1.0), 4.2) * smoothstep(0.11, 0.025, distEarL) * smoothstep(0.003, 0.015, distEarL);
-      float ringEarR = pow(clamp((waveEarR - 0.76) / 0.22, 0.0, 1.0), 4.2) * smoothstep(0.11, 0.025, distEarR) * smoothstep(0.003, 0.015, distEarR);
+      // Frequency burst packet envelope (Starts at ear dx=0, peaks at dx~0.095, tapers by dx~0.22)
+      float envL = smoothstep(0.005, 0.035, dxL) * smoothstep(0.25, 0.16, dxL) * exp(-pow((dxL - 0.095) / 0.065, 2.0));
+      float maxH_L = (uAudioLevel * 0.055 + 0.026) * envL;
+      
+      // Multi-strand harmonic oscillating sine waves
+      float w1_L = (sin(dxL * 110.0 + t * 20.0) * 0.65 + sin(dxL * 220.0 - t * 32.0) * 0.28 + sin(dxL * 440.0 + t * 15.0) * 0.12) * maxH_L;
+      float w2_L = (sin(dxL * 135.0 - t * 24.0 + 1.2) * 0.70 + cos(dxL * 270.0 + t * 18.0) * 0.30) * maxH_L * 0.78;
+      float w3_L = (sin(dxL * 90.0 + t * 16.0 + 2.4) * 0.75 + sin(dxL * 180.0 - t * 28.0) * 0.25) * maxH_L * 0.52;
+      float w4_L = (cos(dxL * 155.0 + t * 22.0 + 3.6) * 0.68 + sin(dxL * 310.0 - t * 36.0) * 0.32) * maxH_L * 0.88;
+      
+      // Symmetrical peak lines + interwoven strands
+      float peakLinesL = (smoothstep(0.0022, 0.0003, abs(clampedUv.y - (leftEarY + w1_L))) + 
+                          smoothstep(0.0022, 0.0003, abs(clampedUv.y - (leftEarY - w1_L)))) * envL * 1.8;
+      float strandLinesL = (smoothstep(0.0020, 0.0003, abs(clampedUv.y - (leftEarY + w2_L))) +
+                            smoothstep(0.0020, 0.0003, abs(clampedUv.y - (leftEarY - w2_L))) * 0.7 +
+                            smoothstep(0.0020, 0.0003, abs(clampedUv.y - (leftEarY + w3_L))) * 0.8 +
+                            smoothstep(0.0020, 0.0003, abs(clampedUv.y - (leftEarY + w4_L)))) * envL * 1.2;
+      
+      // Central Straight Laser Baseline
+      float distAxisL = abs(clampedUv.y - leftEarY);
+      float axisL = smoothstep(0.0016, 0.0003, distAxisL) * smoothstep(0.0, 0.015, dxL) * smoothstep(0.30, 0.18, dxL);
+      float axisGlowL = smoothstep(0.0090, 0.0010, distAxisL) * smoothstep(0.0, 0.020, dxL) * smoothstep(0.30, 0.16, dxL) * 0.40;
+      float waveGlowL = smoothstep(0.0120, 0.0020, abs(clampedUv.y - (leftEarY + w1_L))) * envL * 0.35;
+      
+      float totalWaveL = (axisL * 2.4 + axisGlowL + peakLinesL + strandLinesL + waveGlowL) * inLeftZone;
 
-      float earWaveTotal = (ringEarL * arcMaskL + ringEarR * arcMaskR) * uStateListening * (1.0 + uAudioLevel * 2.5);
-      vec3 earWaveColor = vec3(1.0, 0.98, 0.92) * earWaveTotal * 3.2;
+      // --- Right Ear Waveform (Emitting laterally to the right, x > rightEar.x) ---
+      float dxR = clampedUv.x - rightEar.x;
+      float inRightZone = step(0.0, dxR);
+      
+      float envR = smoothstep(0.005, 0.035, dxR) * smoothstep(0.25, 0.16, dxR) * exp(-pow((dxR - 0.095) / 0.065, 2.0));
+      float maxH_R = (uAudioLevel * 0.055 + 0.026) * envR;
+      
+      float w1_R = (sin(dxR * 110.0 - t * 20.0) * 0.65 + sin(dxR * 220.0 + t * 32.0) * 0.28 + sin(dxR * 440.0 - t * 15.0) * 0.12) * maxH_R;
+      float w2_R = (sin(dxR * 135.0 + t * 24.0 + 1.2) * 0.70 + cos(dxR * 270.0 - t * 18.0) * 0.30) * maxH_R * 0.78;
+      float w3_R = (sin(dxR * 90.0 - t * 16.0 + 2.4) * 0.75 + sin(dxR * 180.0 + t * 28.0) * 0.25) * maxH_R * 0.52;
+      float w4_R = (cos(dxR * 155.0 - t * 22.0 + 3.6) * 0.68 + sin(dxR * 310.0 + t * 36.0) * 0.32) * maxH_R * 0.88;
+      
+      float peakLinesR = (smoothstep(0.0022, 0.0003, abs(clampedUv.y - (rightEarY + w1_R))) + 
+                          smoothstep(0.0022, 0.0003, abs(clampedUv.y - (rightEarY - w1_R)))) * envR * 1.8;
+      float strandLinesR = (smoothstep(0.0020, 0.0003, abs(clampedUv.y - (rightEarY + w2_R))) +
+                            smoothstep(0.0020, 0.0003, abs(clampedUv.y - (rightEarY - w2_R))) * 0.7 +
+                            smoothstep(0.0020, 0.0003, abs(clampedUv.y - (rightEarY + w3_R))) * 0.8 +
+                            smoothstep(0.0020, 0.0003, abs(clampedUv.y - (rightEarY + w4_R)))) * envR * 1.2;
+      
+      float distAxisR = abs(clampedUv.y - rightEarY);
+      float axisR = smoothstep(0.0016, 0.0003, distAxisR) * smoothstep(0.0, 0.015, dxR) * smoothstep(0.30, 0.18, dxR);
+      float axisGlowR = smoothstep(0.0090, 0.0010, distAxisR) * smoothstep(0.0, 0.020, dxR) * smoothstep(0.30, 0.16, dxR) * 0.40;
+      float waveGlowR = smoothstep(0.0120, 0.0020, abs(clampedUv.y - (rightEarY + w1_R))) * envR * 0.35;
+      
+      float totalWaveR = (axisR * 2.4 + axisGlowR + peakLinesR + strandLinesR + waveGlowR) * inRightZone;
 
-      // (B) SPEAKING MODE: Exact Horizontal Fine Voice Waveform (As in Concept 2)
+      float earWaveTotal = (totalWaveL + totalWaveR) * uStateListening;
+      
+      // Colors: Oceanic Electric Cyan with Pure White Laser Core Lines
+      vec3 earWaveCyan = vec3(0.0, 0.94, 1.0);
+      vec3 earWaveDeep = vec3(0.02, 0.45, 0.95);
+      vec3 earWaveWhite = vec3(1.0, 1.0, 1.0);
+      
+      float earCoreMix = clamp((axisL + axisR) * 0.9 + (peakLinesL + peakLinesR) * 0.45 + (strandLinesL + strandLinesR) * 0.3, 0.0, 1.0);
+      vec3 earTone = mix(earWaveDeep, earWaveCyan, clamp(earWaveTotal * 0.75, 0.0, 1.0));
+      vec3 earWaveColor = mix(earTone, earWaveWhite, earCoreMix) * earWaveTotal * (1.0 + uAudioLevel * 2.2);
+
+      // (B) SPEAKING MODE: "06 | BREATH WAVE" — Multi-Filament Luminous Silk Ribbon
       float curMouthDx = (clampedUv.x - mouthPos.x) * imgAspect;
-      float curXEnv = smoothstep(0.34, 0.05, abs(curMouthDx)) * exp(-pow(curMouthDx / 0.18, 2.0));
+      float curXEnv = smoothstep(0.40, 0.05, abs(curMouthDx)) * exp(-pow(curMouthDx / 0.20, 2.0));
       
-      float maxWaveH = (uAudioLevel * 0.045 + 0.012) * curXEnv;
+      float maxWaveH = (uAudioLevel * 0.070 + 0.016) * curXEnv;
+      float crestMod = exp(-pow((curMouthDx - sin(t * 3.0) * 0.015) / 0.11, 2.0));
       
-      float f1 = sin(clampedUv.x * 120.0 + t * 24.0);
-      float f2 = sin(clampedUv.x * 240.0 - t * 36.0);
-      float f3 = sin(clampedUv.x * 480.0 + t * 18.0);
-      float f4 = sin(clampedUv.x * 850.0 - t * 45.0);
-      float curWaveSpike = (f1 * 0.42 + f2 * 0.30 + f3 * 0.18 + f4 * 0.10) * maxWaveH;
+      float totalFilaments = 0.0;
+      float coreGlowAccum = 0.0;
       
-      float wavePeakY = mouthPos.y + curWaveSpike;
-      float waveMirrorY = mouthPos.y - curWaveSpike;
+      // 16 Layered Fluid Harmonic Ribbon Strands
+      for (int i = 0; i < 16; i++) {
+        float fi = float(i) / 15.0; // 0.0 .. 1.0
+        float strandOffset = (fi - 0.5) * 2.0; // -1.0 .. 1.0
+        
+        float strandPhase = t * 14.0 + fi * 4.71238;
+        float f1 = sin(curMouthDx * (32.0 + fi * 9.0) + strandPhase);
+        float f2 = sin(curMouthDx * (64.0 - fi * 14.0) - strandPhase * 0.65);
+        float f3 = cos(curMouthDx * (120.0 + fi * 25.0) + strandPhase * 1.3);
+        
+        float waveShape = (f1 * 0.60 + f2 * 0.28 + f3 * 0.12);
+        
+        float strandY = mouthPos.y + (waveShape * (0.65 + 0.55 * crestMod) + strandOffset * (0.022 + uAudioLevel * 0.025) * crestMod) * maxWaveH;
+        float distStrand = abs(clampedUv.y - strandY);
+        
+        // Hair-thin luminous silk line
+        float lineStr = smoothstep(0.0020, 0.0004, distStrand) * curXEnv;
+        // Soft strand glow
+        float glowStr = smoothstep(0.0075, 0.0008, distStrand) * curXEnv * 0.22;
+        
+        totalFilaments += lineStr * 1.25 + glowStr;
+        coreGlowAccum += lineStr * (1.0 - abs(strandOffset) * 0.5);
+      }
       
-      // 1. Continuous Oscillating Waveform Lines (Top & Mirror Bottom)
-      float distToPeak = abs(clampedUv.y - wavePeakY);
-      float waveLine = smoothstep(0.0028, 0.0004, distToPeak) * curXEnv;
+      // Central Horizon Laser Baseline Beam (Tapering ends)
+      float distToBaseline = abs(clampedUv.y - mouthPos.y);
+      float axisLine = smoothstep(0.0016, 0.0003, distToBaseline) * curXEnv * smoothstep(0.08, 0.25, abs(curMouthDx));
+      float axisGlow = smoothstep(0.010, 0.0010, distToBaseline) * curXEnv * 0.25;
       
-      float distToMirror = abs(clampedUv.y - waveMirrorY);
-      float mirrorLine = smoothstep(0.0028, 0.0004, distToMirror) * curXEnv;
+      // Volumetric Breath Wave Ambient Bloom
+      float ribbonHaze = smoothstep(maxWaveH * 1.6 + 0.012, 0.0, distToBaseline) * curXEnv * (0.25 + uAudioLevel * 0.35);
       
-      // 2. Dense Vertical Equalizer Frequency Bars (High-tech audio spectrum teeth)
-      float barPattern = pow(clamp(sin(clampedUv.x * 550.0), 0.0, 1.0), 4.0);
-      float distFromCenterY = abs(clampedUv.y - mouthPos.y);
-      float inBarSpan = step(distFromCenterY, abs(curWaveSpike)) * smoothstep(abs(curWaveSpike), abs(curWaveSpike) * 0.65, distFromCenterY);
-      float verticalBars = barPattern * inBarSpan * curXEnv;
+      float totalWaveform = (totalFilaments * 0.28 + axisLine * 1.8 + axisGlow + ribbonHaze * 0.45) * uStateSpeaking;
       
-      // 3. Central Horizontal Laser Baseline Beam
-      float distToCenterBeam = abs(clampedUv.y - mouthPos.y);
-      float axisLine = smoothstep(0.0022, 0.0003, distToCenterBeam) * curXEnv;
-      float axisGlow = smoothstep(0.0085, 0.0008, distToCenterBeam) * curXEnv * 0.38;
-      
-      // 4. Outer Data Needle Pulses
-      float outerDots = pow(clamp(sin(clampedUv.x * 350.0), 0.0, 1.0), 6.0) * smoothstep(0.0025, 0.0004, distToCenterBeam) * smoothstep(0.05, 0.20, abs(curMouthDx)) * smoothstep(0.34, 0.22, abs(curMouthDx));
-      
-      float totalWaveform = (waveLine * 1.6 + mirrorLine * 1.3 + verticalBars * 1.5 + axisLine * 2.0 + axisGlow + outerDots * 1.6) * uStateSpeaking;
-      
-      // Colors: Cyan & White Laser Core
-      vec3 waveCyan = vec3(0.0, 0.94, 1.0);
+      // Colors: Deep Oceanic Cyan Glow with Pure White Laser Core
+      vec3 waveDeepCyan = vec3(0.05, 0.55, 1.0);
+      vec3 waveBrightCyan = vec3(0.0, 0.94, 1.0);
       vec3 waveWhite = vec3(1.0, 1.0, 1.0);
-      float coreMix = clamp(axisLine + waveLine * 0.7, 0.0, 1.0);
-      vec3 speechWaveColor = mix(waveCyan, waveWhite, coreMix) * totalWaveform * (1.0 + uAudioLevel * 2.4);
+      
+      float coreMix = clamp(coreGlowAccum * 0.22 + axisLine * 0.8, 0.0, 1.0);
+      vec3 ribbonTone = mix(waveDeepCyan, waveBrightCyan, clamp(totalWaveform * 0.8, 0.0, 1.0));
+      vec3 speechWaveColor = mix(ribbonTone, waveWhite, coreMix) * totalWaveform * (1.0 + uAudioLevel * 2.2);
 
       // (C) THINKING MODE: Crown Neural Aurora
       float crownAurora = crownZone * uStateThinking * (0.35 + 0.35 * sin(brainTheta * 2.0 + t * 2.2)) * smoothstep(0.25, 0.85, threadFull);

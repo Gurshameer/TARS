@@ -126,42 +126,54 @@ class AvatarAudioEngine {
 
   // --- 3. TTS Speech Synthesis ---
   speakText(text, options = {}) {
-    if (!('speechSynthesis' in window)) {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       console.warn('Web Speech API not supported in this browser.');
       if (options.onComplete) options.onComplete();
       return;
     }
 
+    // Cancel any previous speech
     window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    // Heavy, resonant baritone delivery for TARS
-    utterance.rate = options.rate !== undefined ? options.rate : 0.92;
-    utterance.pitch = options.pitch !== undefined ? options.pitch : 0.78;
-    
-    // Choose deep / heavy male baritone voice
-    const voices = window.speechSynthesis.getVoices();
-    if (voices.length > 0) {
-      const preferred = voices.find(v => (v.name.includes('David') || v.name.includes('Mark') || v.name.includes('George') || v.name.includes('Guy') || v.name.includes('James') || v.name.includes('Male')) && v.lang.startsWith('en')) ||
-                        voices.find(v => (v.name.includes('Natural') || v.name.includes('Google')) && v.lang.startsWith('en')) ||
-                        voices.find(v => v.lang.startsWith('en'));
-      if (preferred) utterance.voice = preferred;
-    }
 
-    this.startSyntheticSpeech();
+    // Small timeout ensures Chrome/Edge speech queue is completely clear before new utterance
+    setTimeout(() => {
+      const cleanText = String(text).replace(/[^\w\s.,!?'"-]/g, ' ').trim();
+      if (!cleanText) {
+        if (options.onComplete) options.onComplete();
+        return;
+      }
 
-    utterance.onend = () => {
-      this.stopSyntheticSpeech();
-      if (options.onComplete) options.onComplete();
-    };
+      const utterance = new SpeechSynthesisUtterance(cleanText);
+      utterance.lang = 'en-US';
+      utterance.rate = 1.0;
+      utterance.pitch = 1.0;
+      utterance.volume = 1.0;
 
-    utterance.onerror = (e) => {
-      console.warn('TTS Error:', e);
-      this.stopSyntheticSpeech();
-      if (options.onComplete) options.onComplete();
-    };
+      // Select clear voice
+      const voices = window.speechSynthesis.getVoices();
+      if (voices && voices.length > 0) {
+        const preferred = voices.find(v => (v.name.includes('Natural') || v.name.includes('David') || v.name.includes('Google US English') || v.name.includes('Guy')) && (v.lang === 'en-US' || v.lang.startsWith('en'))) ||
+                          voices.find(v => v.lang === 'en-US') ||
+                          voices.find(v => v.lang.startsWith('en'));
+        if (preferred) utterance.voice = preferred;
+      }
 
-    window.speechSynthesis.speak(utterance);
-    this.activeSource = 'tts';
+      this.startSyntheticSpeech();
+
+      utterance.onend = () => {
+        this.stopSyntheticSpeech();
+        if (options.onComplete) options.onComplete();
+      };
+
+      utterance.onerror = (e) => {
+        console.warn('TTS Speech Error:', e);
+        this.stopSyntheticSpeech();
+        if (options.onComplete) options.onComplete();
+      };
+
+      window.speechSynthesis.speak(utterance);
+      this.activeSource = 'tts';
+    }, 60);
   }
 
   // Synthetic speech wave simulation (ensures lifelike speech modulation in all scenarios)
@@ -218,7 +230,10 @@ class AvatarAudioEngine {
       const midMaxBin = Math.min(binCount, Math.floor(3000 / binHz));
       const trebleMaxBin = Math.min(binCount, Math.floor(8000 / binHz));
 
-      let bassSum = 0, midSum = 0, trebleSum = 0, totalSum = 0;
+      let bassSum = 0;
+      let midSum = 0;
+      let trebleSum = 0;
+      let totalSum = 0;
 
       for (let i = 0; i < binCount; i++) {
         const val = this.dataArray[i] / 255.0;
@@ -228,109 +243,46 @@ class AvatarAudioEngine {
         else if (i <= trebleMaxBin) trebleSum += val;
       }
 
-      rawBass = (bassSum / (bassMaxBin + 1)) * this.sensitivity;
-      rawMid = (midSum / (midMaxBin - bassMaxBin + 1)) * this.sensitivity;
-      rawTreble = (trebleSum / (trebleMaxBin - midMaxBin + 1)) * this.sensitivity * 1.5;
       rawLevel = (totalSum / binCount) * this.sensitivity;
-    }
-
-    // 2. Synthesize Speech Envelopes if TTS or Simulator active
-    if (this.syntheticSpeechActive) {
+      rawBass = (bassSum / (bassMaxBin + 1)) * this.sensitivity * 1.2;
+      rawMid = (midSum / (midMaxBin - bassMaxBin + 1)) * this.sensitivity;
+      rawTreble = (trebleSum / (trebleMaxBin - midMaxBin + 1)) * this.sensitivity * 1.4;
+    } 
+    // 2. Synthetic TTS Speech Wave (Modulated Voice Dynamics)
+    else if (this.syntheticSpeechActive) {
       const now = performance.now() * 0.001;
-      // Multi-syllable speech rhythm simulation
-      const syllable = Math.sin(now * 12.0) * Math.cos(now * 5.0);
-      const cadence = Math.abs(Math.sin(now * 3.5));
-      const phoneme = Math.abs(syllable) * cadence;
-
-      rawLevel = Math.max(rawLevel, phoneme * 0.85);
-      rawBass = Math.max(rawBass, cadence * 0.6);
-      rawMid = Math.max(rawMid, phoneme * 0.95);
-      rawTreble = Math.max(rawTreble, Math.abs(Math.sin(now * 25.0)) * 0.7);
+      const syllable = Math.sin(now * 12.0) * 0.4 + Math.sin(now * 6.0) * 0.35 + Math.sin(now * 24.0) * 0.25;
+      const cadence = (Math.sin(now * 3.5) + 1.0) * 0.5; // Natural sentence rhythm
+      rawLevel = Math.max(0.08, (syllable * 0.5 + 0.5) * cadence * 0.85);
+      rawBass = rawLevel * 0.8;
+      rawMid = rawLevel * 1.1;
+      rawTreble = rawLevel * 0.6;
     }
 
-    // Smooth values (Attack/Release envelope follower)
-    const attack = 0.45;
-    const release = 0.15;
+    // 3. Smooth Envelope Values
+    const lerpFactor = Math.min(1.0, delta * 12.0);
+    this.level += (rawLevel - this.level) * lerpFactor;
+    this.bass += (rawBass - this.bass) * lerpFactor;
+    this.mid += (rawMid - this.mid) * lerpFactor;
+    this.treble += (rawTreble - this.treble) * lerpFactor;
 
-    this.level += (rawLevel - this.level) * (rawLevel > this.level ? attack : release);
-    this.bass += (rawBass - this.bass) * (rawBass > this.bass ? attack : release);
-    this.mid += (rawMid - this.mid) * (rawMid > this.mid ? attack : release);
-    this.treble += (rawTreble - this.treble) * (rawTreble > this.treble ? attack : release);
-
-    // Transient Detection (Glitch on sharp peaks)
-    const deltaLevel = Math.max(0, this.level - this.prevLevel);
-    this.transient = Math.min(1.0, deltaLevel * 8.0);
+    // Transient Detection (Spikes)
+    const diff = Math.max(0.0, this.level - this.prevLevel);
+    this.transient = diff > 0.15 ? 1.0 : this.transient * 0.85;
     this.prevLevel = this.level;
 
+    return this.getMetrics();
+  }
+
+  // Get current processed audio metrics
+  getMetrics() {
     return {
-      level: clamp01(this.level),
-      bass: clamp01(this.bass),
-      mid: clamp01(this.mid),
-      treble: clamp01(this.treble),
-      transient: clamp01(this.transient)
+      level: Math.min(1.0, this.level || 0.0),
+      bass: Math.min(1.0, this.bass || 0.0),
+      mid: Math.min(1.0, this.mid || 0.0),
+      treble: Math.min(1.0, this.treble || 0.0),
+      transient: this.transient || 0.0,
+      source: this.activeSource
     };
   }
-
-  // Visualizer rendering for HUD canvas
-  drawVisualizer(canvas) {
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const width = canvas.width;
-    const height = canvas.height;
-
-    ctx.clearRect(0, 0, width, height);
-
-    if (this.timeDataArray && (this.activeSource === 'mic' || this.activeSource === 'file')) {
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = '#00f0ff';
-      ctx.beginPath();
-
-      const sliceWidth = width / this.timeDataArray.length;
-      let x = 0;
-
-      for (let i = 0; i < this.timeDataArray.length; i++) {
-        const v = this.timeDataArray[i] / 128.0;
-        const y = (v * height) / 2;
-
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-
-        x += sliceWidth;
-      }
-
-      ctx.lineTo(width, height / 2);
-      ctx.stroke();
-    } else if (this.syntheticSpeechActive) {
-      // Draw synthetic speech waveform
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = '#00f0ff';
-      ctx.beginPath();
-      const now = performance.now() * 0.005;
-      for (let x = 0; x < width; x++) {
-        const normX = x / width;
-        const y = height / 2 + Math.sin(normX * 20.0 + now) * Math.sin(normX * 8.0) * (height * 0.35 * this.mid);
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    } else {
-      // Idle line with subtle hum
-      ctx.lineWidth = 1;
-      ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-      ctx.beginPath();
-      const now = performance.now() * 0.002;
-      for (let x = 0; x < width; x++) {
-        const y = height / 2 + Math.sin((x / width) * 10.0 + now) * 2;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  }
 }
-
-function clamp01(v) {
-  return Math.max(0.0, Math.min(1.0, v));
-}
-
-window.AvatarAudioEngine = AvatarAudioEngine;

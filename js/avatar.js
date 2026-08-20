@@ -154,28 +154,65 @@ class AIAvatarEngine {
   }
 
   // --- Awakening: Threads physically stream in from all 4 corners into the center-bottom ---
-  async awaken(userName = "Guri", greetingPhrase = "") {
+  awaken(duration = 1200, onComplete = null) {
     if (this.isAwake) return;
     this.isAwake = true;
-    this.targetManifestProgress = 1.0;
     this.setState(AvatarState.IDLE);
 
-    // Wait for the threads to stream from the 4 corners and construct the figure in center-bottom
-    await new Promise(resolve => setTimeout(resolve, 2000));
+    const startTime = performance.now();
+    const startVal = this.manifestProgress;
+    const targetVal = 1.0;
 
-    // Speak personal greeting
-    const phrase = greetingPhrase || `TARS is ready for your service, sir.`;
-    this.speak(phrase, {
-      onComplete: () => {
-        this.setState(AvatarState.IDLE);
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1.0, elapsed / duration);
+      // Smooth cubic ease-out
+      const ease = 1.0 - Math.pow(1.0 - progress, 3.0);
+      this.manifestProgress = startVal + (targetVal - startVal) * ease;
+      this.targetManifestProgress = targetVal;
+
+      if (progress < 1.0) {
+        requestAnimationFrame(step);
+      } else {
+        this.manifestProgress = 1.0;
+        this.targetManifestProgress = 1.0;
+        // Small pause to let the figure fully lock into place before speech begins
+        setTimeout(() => {
+          if (typeof onComplete === 'function') {
+            onComplete();
+          }
+        }, 150);
       }
-    });
+    };
+    requestAnimationFrame(step);
   }
 
-  sleep() {
+  sleep(duration = 800, onComplete = null) {
     this.isAwake = false;
-    this.targetManifestProgress = 0.0;
     this.setState(AvatarState.DORMANT);
+
+    const startTime = performance.now();
+    const startVal = this.manifestProgress;
+    const targetVal = 0.0;
+
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1.0, elapsed / duration);
+      const ease = Math.pow(progress, 2.5);
+      this.manifestProgress = startVal + (targetVal - startVal) * ease;
+      this.targetManifestProgress = targetVal;
+
+      if (progress < 1.0) {
+        requestAnimationFrame(step);
+      } else {
+        this.manifestProgress = 0.0;
+        this.targetManifestProgress = 0.0;
+        if (typeof onComplete === 'function') {
+          onComplete();
+        }
+      }
+    };
+    requestAnimationFrame(step);
   }
 
   // --- Smooth State Machine ---
@@ -295,10 +332,7 @@ class AIAvatarEngine {
     const elapsedTime = this.clock.getElapsedTime();
 
     // 1. Single Pure Manifestation Progress (0.0 -> 1.0)
-    this.manifestProgress += (this.targetManifestProgress - this.manifestProgress) * 0.024;
-    if (Math.abs(this.targetManifestProgress - this.manifestProgress) < 0.001) {
-      this.manifestProgress = this.targetManifestProgress;
-    }
+    this.manifestProgress = Math.max(0.0, Math.min(1.0, this.manifestProgress));
 
     // 2. Continuous State Weight Blending
     const blendRate = 0.065;
@@ -308,7 +342,9 @@ class AIAvatarEngine {
     this.stateWeights.speaking += (this.targetWeights.speaking - this.stateWeights.speaking) * blendRate;
 
     // 3. Audio Update
-    const audioData = this.audioEngine.update(delta);
+    const audioData = (this.audioEngine && typeof this.audioEngine.update === 'function') 
+      ? (this.audioEngine.update(delta) || this.audioEngine.getMetrics()) 
+      : { level: 0, bass: 0, mid: 0, treble: 0 };
 
     // 4. Smooth Mouse Parallax
     this.mouse.x += (this.targetMouse.x - this.mouse.x) * 0.04;

@@ -3,54 +3,34 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TARS — Neural Tactical Core</title>
+  <title>AGENT TARS — Tactical Neural AI Command Core</title>
   <link rel="stylesheet" href="css/style.css">
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <!-- Three.js r128 -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 
-  <!-- Ambient Dark Space -->
+  <!-- Ambient Dark Space & Grid -->
   <div class="ambient-bg"></div>
+  <div class="tactical-grid-overlay"></div>
 
-  <!-- WebGL Three.js Canvas Container -->
+  <!-- WebGL Three.js Canvas Container for TARS Cold-Ice Avatar -->
   <div id="canvas-container"></div>
 
-  <!-- Floating State Capsule & Speak Control (Bottom-Left) -->
-  <div id="state-capsule-container" class="state-capsule-container hidden">
-    <div class="state-capsule">
-      <div id="state-capsule-dot" class="state-capsule-dot"></div>
-      <span class="state-capsule-label">STATE:</span>
-      <span id="state-capsule-text">IDLE</span>
-    </div>
-    <button id="btn-capsule-speak" class="btn-capsule-speak" title="Speak: 'Ready for service, sir!'">
-      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-        <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-      </svg>
-      <span>SPEAK</span>
-    </button>
-  </div>
-
-  <!-- Center Speech Subtitle -->
-  <div class="hud-center">
-    <div id="speech-subtitle-box" class="speech-subtitle-box hidden">
-      <span id="speech-subtitle" class="speech-text"></span>
-    </div>
-  </div>
-
-  <!-- Bottom-Center TARS Standby & Interaction Bar -->
-  <div class="apex-bar-container">
+  <!-- =========================================================================
+       1. DORMANT STANDBY APEX BAR (Visible on initial load)
+       ========================================================================= -->
+  <div id="apex-bar-container" class="apex-bar-container">
     <div class="apex-command-bar">
       <div id="apex-status-dot" class="apex-pulse-dot"></div>
       <input type="text" id="apex-command-input" class="apex-input" placeholder="Say or type anything with 'TARS' (e.g. 'wakeup TARS')..." autocomplete="off">
       
       <div class="apex-actions">
-        <button id="btn-apex-mic" class="btn-apex-action" title="Toggle Speech Recognition (Space or M)">
+        <button id="btn-apex-mic" class="btn-apex-action" title="Toggle Speech Recognition (Space or V)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
@@ -70,22 +50,370 @@
     <div class="apex-user-info">
       <span>AI CORE: <span style="color: var(--accent-cyan);">TARS ONLINE</span></span>
       <span>•</span>
-      <span>USER: <span id="user-display-name" class="user-tag">Guri</span></span>
+      <span>STATUS: <span class="user-tag">STANDBY</span></span>
     </div>
   </div>
 
-  <!-- Bottom-Right Floating Mic & Listening Indicator -->
-  <div id="corner-mic-control" class="corner-mic-container hidden">
-    <button id="btn-corner-mic" class="btn-corner-mic" title="Toggle Mic (Space or M)">
-      <div id="corner-mic-pulse" class="corner-mic-pulse"></div>
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-        <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-        <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-        <line x1="12" y1="19" x2="12" y2="23"></line>
-        <line x1="8" y1="23" x2="16" y2="23"></line>
-      </svg>
-    </button>
-    <span class="corner-mic-label">Press <span class="key-badge">Space</span> or <span class="key-badge">M</span></span>
+  <!-- =========================================================================
+       2. TACTICAL HUD DASHBOARD OVERLAYS (Fades in upon awakening)
+       ========================================================================= -->
+  <div id="hud-dashboard" class="hud-dashboard hidden">
+
+    <!-- Top-Left: Agent Badge -->
+    <div class="agent-prime-badge">
+      <div class="badge-dot"></div>
+      <span class="badge-title">AGENT TARS</span>
+      <span class="badge-version">v1.0.0</span>
+    </div>
+
+    <!-- ================= LEFT COLUMN ================= -->
+    <div class="hud-column hud-left">
+      
+      <!-- 1. AGENT STATUS Widget -->
+      <div class="hud-card card-status">
+        <div class="status-top-row">
+          <div class="status-meta">
+            <span class="hud-label">STATUS</span>
+            <div id="agent-status-label" class="status-title">IDLE</div>
+            <div id="agent-status-subpill" class="status-subpill">READY FOR COMMAND</div>
+          </div>
+          <div class="status-orbital-wrapper">
+            <canvas id="status-orbital-canvas" width="100" height="100"></canvas>
+          </div>
+        </div>
+        <div class="status-quote-box">
+          <p class="status-quote">&ldquo;Awake. Listening. Governing.&rdquo;</p>
+          <p class="status-subquote">All systems operational.</p>
+        </div>
+      </div>
+
+      <!-- 2. ACTIVE SUB AGENTS Roster Widget -->
+      <div class="hud-card card-subagents">
+        <div class="hud-card-header">
+          <span class="hud-card-title">ACTIVE SUB AGENTS</span>
+          <button class="btn-card-action" id="btn-view-all-agents">VIEW ALL</button>
+        </div>
+        <div class="subagents-list" id="subagents-list">
+          
+          <div class="subagent-item" data-agent="research">
+            <div class="subagent-icon-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-2.04z"></path>
+                <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-2.04z"></path>
+              </svg>
+            </div>
+            <span class="subagent-name">RESEARCH AGENT</span>
+            <span class="status-tag tag-idle" id="tag-research">IDLE</span>
+          </div>
+
+          <div class="subagent-item" data-agent="data">
+            <div class="subagent-icon-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+              </svg>
+            </div>
+            <span class="subagent-name">DATA ANALYST</span>
+            <span class="status-tag tag-standby" id="tag-data">STANDBY</span>
+          </div>
+
+          <div class="subagent-item" data-agent="code">
+            <div class="subagent-icon-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <span class="subagent-name">CODE EXECUTOR</span>
+            <span class="status-tag tag-idle" id="tag-code">IDLE</span>
+          </div>
+
+          <div class="subagent-item" data-agent="scraper">
+            <div class="subagent-icon-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="2" y1="12" x2="22" y2="12"></line>
+                <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              </svg>
+            </div>
+            <span class="subagent-name">WEB SCRAPER</span>
+            <span class="status-tag tag-standby" id="tag-scraper">STANDBY</span>
+          </div>
+
+          <div class="subagent-item" data-agent="report">
+            <div class="subagent-icon-wrap">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <polyline points="14 2 14 8 20 8"></polyline>
+                <line x1="16" y1="13" x2="8" y2="13"></line>
+                <line x1="16" y1="17" x2="8" y2="17"></line>
+                <polyline points="10 9 9 9 8 9"></polyline>
+              </svg>
+            </div>
+            <span class="subagent-name">REPORT GENERATOR</span>
+            <span class="status-tag tag-idle" id="tag-report">IDLE</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 3. SYSTEM RESOURCES Telemetry Widget -->
+      <div class="hud-card card-resources">
+        <div class="hud-card-header">
+          <div class="card-header-icon-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+            </svg>
+            <span class="hud-card-title">SYSTEM RESOURCES</span>
+          </div>
+        </div>
+        <div class="resources-meters">
+          
+          <div class="meter-row">
+            <span class="meter-name">CPU</span>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill" id="meter-cpu" style="width: 38%;"></div>
+            </div>
+            <span class="meter-val" id="val-cpu">38%</span>
+          </div>
+
+          <div class="meter-row">
+            <span class="meter-name">MEMORY</span>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill" id="meter-mem" style="width: 52%;"></div>
+            </div>
+            <span class="meter-val" id="val-mem">52%</span>
+          </div>
+
+          <div class="meter-row">
+            <span class="meter-name">NETWORK</span>
+            <div class="meter-bar-track">
+              <div class="meter-bar-fill" id="meter-net" style="width: 24%;"></div>
+            </div>
+            <span class="meter-val" id="val-net">24%</span>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================= RIGHT COLUMN ================= -->
+    <div class="hud-column hud-right">
+      
+      <!-- 4. MISSION CONTROL Widget -->
+      <div class="hud-card card-mission">
+        <div class="hud-card-header">
+          <div class="card-header-icon-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="m4.93 4.93 4.24 4.24"></path>
+              <path d="m14.83 9.17 4.24-4.24"></path>
+              <path d="m14.83 14.83 4.24 4.24"></path>
+              <path d="m9.17 14.83-4.24 4.24"></path>
+              <circle cx="12" cy="12" r="4"></circle>
+            </svg>
+            <span class="hud-card-title">MISSION CONTROL</span>
+          </div>
+        </div>
+        
+        <div class="mission-body">
+          <div class="mission-text-area">
+            <span class="hud-label">CURRENT OBJECTIVE</span>
+            <p class="mission-desc" id="mission-objective-text">
+              Monitor. Delegate. Optimize. Ensure all sub-agents operate efficiently and securely.
+            </p>
+          </div>
+          <div class="mission-radar-dial">
+            <svg class="radar-gauge-svg" width="70" height="70" viewBox="0 0 100 100">
+              <circle class="gauge-bg-ring" cx="50" cy="50" r="42"></circle>
+              <circle class="gauge-mid-ring" cx="50" cy="50" r="30"></circle>
+              <circle class="gauge-progress-arc" cx="50" cy="50" r="42" stroke-dasharray="264" stroke-dashoffset="100"></circle>
+              <circle class="gauge-center-dot" cx="50" cy="50" r="4"></circle>
+            </svg>
+          </div>
+        </div>
+
+        <div class="mission-progress-block">
+          <div class="progress-label-row">
+            <span class="hud-label">OBJECTIVE PROGRESS</span>
+            <span class="progress-val-text" id="mission-progress-val">62%</span>
+          </div>
+          <div class="mission-progress-track">
+            <div class="mission-progress-fill" id="mission-progress-fill" style="width: 62%;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. TASK QUEUE Widget -->
+      <div class="hud-card card-tasks">
+        <div class="hud-card-header">
+          <div class="card-header-icon-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+              <line x1="9" y1="12" x2="15" y2="12"></line>
+              <line x1="12" y1="9" x2="12" y2="15"></line>
+            </svg>
+            <span class="hud-card-title">TASK QUEUE</span>
+          </div>
+          <button class="btn-card-action" id="btn-view-all-tasks">VIEW ALL</button>
+        </div>
+
+        <div class="task-queue-list" id="task-queue-list">
+          
+          <div class="task-item">
+            <div class="task-dots-icon">⋮</div>
+            <div class="task-info">
+              <div class="task-title">Analyze dataset.csv</div>
+              <div class="task-subtext">DATA ANALYST</div>
+            </div>
+            <span class="status-tag tag-progress">IN PROGRESS</span>
+          </div>
+
+          <div class="task-item">
+            <div class="task-dots-icon">⋮</div>
+            <div class="task-info">
+              <div class="task-title">Scrape latest AI news</div>
+              <div class="task-subtext">WEB SCRAPER</div>
+            </div>
+            <span class="status-tag tag-queued">QUEUED</span>
+          </div>
+
+          <div class="task-item">
+            <div class="task-dots-icon">⋮</div>
+            <div class="task-info">
+              <div class="task-title">Generate insights report</div>
+              <div class="task-subtext">REPORT GENERATOR</div>
+            </div>
+            <span class="status-tag tag-queued">QUEUED</span>
+          </div>
+
+          <div class="task-item">
+            <div class="task-dots-icon">⋮</div>
+            <div class="task-info">
+              <div class="task-title">Run model training</div>
+              <div class="task-subtext">CODE EXECUTOR</div>
+            </div>
+            <span class="status-tag tag-queued">QUEUED</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- 6. COMMUNICATION LOG Event Stream Widget -->
+      <div class="hud-card card-comms">
+        <div class="hud-card-header">
+          <div class="card-header-icon-title">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+            </svg>
+            <span class="hud-card-title">COMMUNICATION LOG</span>
+          </div>
+          <button class="btn-card-action" id="btn-view-all-logs">VIEW ALL</button>
+        </div>
+
+        <div class="comms-log-list" id="comms-log-list">
+          
+          <div class="log-item">
+            <span class="log-time">11:42 AM</span>
+            <div class="log-content">
+              <div class="log-line-main">Command executed: Analyze dataset.csv</div>
+              <div class="log-line-sub">&rarr; Data Analyst</div>
+            </div>
+          </div>
+
+          <div class="log-item">
+            <span class="log-time">11:41 AM</span>
+            <div class="log-content">
+              <div class="log-line-main">Web Scraper completed task</div>
+              <div class="log-line-sub">&rarr; 128 results collected</div>
+            </div>
+          </div>
+
+          <div class="log-item">
+            <span class="log-time">11:40 AM</span>
+            <div class="log-content">
+              <div class="log-line-main">Report Generator is ready</div>
+              <div class="log-line-sub">&rarr; Awaiting next command</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ================= CENTER-BOTTOM COMMAND CONSOLE ================= -->
+    <div class="command-console-container">
+      <div class="console-box">
+        <div class="console-header-label">GIVE COMMAND</div>
+        
+        <div class="console-input-row">
+          <input type="text" id="command-input" class="console-text-input" placeholder="Type your command..." autocomplete="off">
+          <button id="btn-send-command" class="btn-send-command" title="Send Command (Enter)">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="console-quick-chips">
+          <button class="quick-chip" data-cmd="Execute Task">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polygon points="10 8 16 12 10 16 10 8"></polygon>
+            </svg>
+            <span>EXECUTE TASK</span>
+          </button>
+
+          <button class="quick-chip" data-cmd="Analyze Data">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>ANALYZE DATA</span>
+          </button>
+
+          <button class="quick-chip" data-cmd="Generate Report">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+            </svg>
+            <span>GENERATE REPORT</span>
+          </button>
+
+          <button class="quick-chip" data-cmd="Search Web">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <span>SEARCH WEB</span>
+          </button>
+
+          <button class="quick-chip chip-more" data-cmd="System Status">
+            <span>&bull;&bull;&bull; MORE</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+
+
+    <!-- ================= BOTTOM-RIGHT: FLOATING MIC ================= -->
+    <div id="corner-mic-control" class="corner-mic-container">
+      <button id="btn-corner-mic" class="btn-corner-mic" title="Toggle Mic (Space or V)">
+        <div id="corner-mic-pulse" class="corner-mic-pulse"></div>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="23"></line>
+          <line x1="8" y1="23" x2="16" y2="23"></line>
+        </svg>
+      </button>
+      <span class="corner-mic-label">Press <span class="key-badge">Space</span> or <span class="key-badge">V</span></span>
+    </div>
+
   </div>
 
   <!-- Scripts -->
