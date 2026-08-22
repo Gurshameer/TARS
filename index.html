@@ -30,7 +30,7 @@
       <input type="text" id="apex-command-input" class="apex-input" placeholder="Say or type anything with 'TARS' (e.g. 'wakeup TARS')..." autocomplete="off">
       
       <div class="apex-actions">
-        <button id="btn-apex-mic" class="btn-apex-action" title="Toggle Speech Recognition (Space or V)">
+        <button id="btn-apex-mic" class="btn-apex-action" title="Hold Space to Talk">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
             <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
@@ -344,18 +344,62 @@
 
     </div>
 
-    <!-- ================= CENTER-BOTTOM COMMAND CONSOLE ================= -->
+    <!-- ================= CENTER-BOTTOM COMMAND CONSOLE & DIALOGUE ================= -->
     <div class="command-console-container">
+      
+      <!-- Holographic Chat Dialogue Stream (Option A) -->
+      <div id="chat-dialogue-window" class="chat-dialogue-window">
+        <div class="chat-header">
+          <div class="chat-header-title">
+            <span class="chat-pulse-dot"></span>
+            <span>DIALOGUE STREAM</span>
+            <span id="chat-msg-count" class="chat-msg-count">1 MSG</span>
+          </div>
+          <div class="chat-header-controls">
+            <button id="btn-clear-chat" class="btn-chat-action" title="Clear Conversation">CLEAR</button>
+            <button id="btn-toggle-chat" class="btn-chat-action" title="Minimize / Expand Stream">
+              <span id="chat-toggle-icon">−</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="chat-messages-stream" class="chat-messages-stream">
+          <!-- Initial TARS greeting message -->
+          <div class="chat-msg msg-tars">
+            <div class="msg-author-badge">
+              <span class="author-tag">TARS CORE</span>
+              <span class="msg-time">SYSTEM</span>
+            </div>
+            <div class="msg-bubble">
+              Agent TARS online. All neural pipelines and tactical sub-agents standing by at your service, sir.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Command Console Box -->
       <div class="console-box">
         <div class="console-header-label">GIVE COMMAND</div>
         
         <div class="console-input-row">
-          <input type="text" id="command-input" class="console-text-input" placeholder="Type your command..." autocomplete="off">
-          <button id="btn-send-command" class="btn-send-command" title="Send Command (Enter)">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-              <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
-            </svg>
-          </button>
+          <input type="text" id="command-input" class="console-text-input" placeholder="Type your command or talk to TARS..." autocomplete="off">
+          
+          <div class="console-action-buttons">
+            <button id="btn-console-mic" class="btn-console-action btn-console-mic" title="Hold Space to Talk (or Click)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </button>
+            
+            <button id="btn-send-command" class="btn-console-action btn-send-command" title="Send Command (Enter)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+              </svg>
+            </button>
+          </div>
         </div>
 
         <div class="console-quick-chips">
@@ -400,9 +444,18 @@
 
 
 
-    <!-- ================= BOTTOM-RIGHT: FLOATING MIC ================= -->
+    <!-- ================= BOTTOM-LEFT: FLOATING SPEAK BUTTON ================= -->
+    <div id="corner-speak-control" class="corner-speak-container">
+      <button id="btn-corner-speak" class="btn-corner-speak" title="Speak / Voice Response">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        </svg>
+        <span>SPEAK</span>
+      </button>
+    </div>
     <div id="corner-mic-control" class="corner-mic-container">
-      <button id="btn-corner-mic" class="btn-corner-mic" title="Toggle Mic (Space or V)">
+      <button id="btn-corner-mic" class="btn-corner-mic" title="Hold Space to Talk (or Click)">
         <div id="corner-mic-pulse" class="corner-mic-pulse"></div>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
@@ -411,9 +464,1078 @@
           <line x1="8" y1="23" x2="16" y2="23"></line>
         </svg>
       </button>
-      <span class="corner-mic-label">Press <span class="key-badge">Space</span> or <span class="key-badge">V</span></span>
+      <span class="corner-mic-label">Hold <span class="key-badge">Space</span> to Talk</span>
     </div>
 
+  </div>
+
+  <!-- =========================================================================
+       3. TARS PRIME AI COMMAND CENTER MAIN DASHBOARD (Full-Screen Tactical HUD)
+       ========================================================================= -->
+  <div id="prime-dashboard-overlay" class="prime-dashboard-overlay hidden">
+    
+    <!-- Top Tactical Header Bar -->
+    <header class="prime-header">
+      <div class="prime-header-left">
+        <div class="prime-quantum-logo">
+          <canvas id="prime-logo-canvas" width="36" height="36"></canvas>
+        </div>
+        <div class="prime-brand">
+          <h1 class="prime-brand-title">TARS PRIME</h1>
+          <span class="prime-brand-sub">AI Command Center</span>
+        </div>
+      </div>
+
+      <div class="prime-header-center">
+        <div class="prime-status-pill">
+          <div class="prime-status-dot"></div>
+          <div class="prime-status-text">
+            <span class="status-kicker">SYSTEM STATUS: <span class="status-active-val">ACTIVE</span></span>
+            <span class="status-subline">All systems operational</span>
+          </div>
+        </div>
+
+        <div class="prime-mission-pill">
+          <div class="prime-mission-meta">
+            <span class="mission-kicker">MISSION</span>
+            <span class="mission-title">Build AI Subtitle Generation Platform</span>
+          </div>
+          <div class="prime-mission-track">
+            <div class="prime-mission-fill" style="width: 72%;"></div>
+          </div>
+          <span class="prime-mission-percent">72%</span>
+        </div>
+      </div>
+
+      <div class="prime-header-right">
+        <div class="prime-clock-block">
+          <span class="prime-clock-kicker">CURRENT TIME</span>
+          <span id="prime-live-clock" class="prime-live-clock">11:42:18 AM</span>
+          <span id="prime-live-date" class="prime-live-date">May 20, 2025</span>
+        </div>
+        
+        <button id="btn-back-to-avatar" class="btn-prime-action btn-return-avatar" title="Return to 3D Avatar View (Esc)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span>AVATAR VIEW</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Scrollable / Grid Container -->
+    <main class="prime-main-container">
+      
+      <!-- ================= 1. CONNECTED AGENTS ROW ================= -->
+      <section class="prime-connected-agents-card">
+        <div class="section-header-row">
+          <div class="section-header-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+            <span>CONNECTED AGENTS</span>
+          </div>
+          <div class="section-header-actions">
+            <button class="btn-prime-pill-action" id="btn-prime-add-agent">+ ADD AGENT</button>
+            <button class="btn-prime-pill-action" id="btn-prime-view-all-agents">VIEW ALL</button>
+          </div>
+        </div>
+
+        <div class="prime-agents-grid">
+          
+          <!-- Agent 1: Research Agent -->
+          <div class="prime-agent-card active" data-agent-id="RS-01">
+            <div class="agent-card-top">
+              <div class="agent-card-identity">
+                <div class="agent-card-icon icon-research">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </div>
+                <div class="agent-card-meta">
+                  <div class="agent-card-name">RESEARCH AGENT</div>
+                  <div class="agent-card-subid">ID: RS-01</div>
+                </div>
+              </div>
+              <span class="prime-agent-badge badge-active">ACTIVE</span>
+            </div>
+            <div class="agent-card-task-info">
+              <span class="agent-task-label">Task: Market Research</span>
+              <p class="agent-task-desc">Analyze subtitle tools, APIs and technologies</p>
+            </div>
+            <div class="agent-card-progress-wrap">
+              <div class="prime-track"><div class="prime-fill fill-cyan" style="width: 84%;"></div></div>
+              <span class="agent-progress-val">84%</span>
+            </div>
+            <div class="agent-card-footer">
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Tasks</span>
+                <span class="footer-meta-val">12/15</span>
+              </div>
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Time</span>
+                <span class="footer-meta-val" id="time-rs-01">00:12:45</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agent 2: Code Agent -->
+          <div class="prime-agent-card active" data-agent-id="CD-02">
+            <div class="agent-card-top">
+              <div class="agent-card-identity">
+                <div class="agent-card-icon icon-code">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="16 18 22 12 16 6"></polyline>
+                    <polyline points="8 6 2 12 8 18"></polyline>
+                  </svg>
+                </div>
+                <div class="agent-card-meta">
+                  <div class="agent-card-name">CODE AGENT</div>
+                  <div class="agent-card-subid">ID: CD-02</div>
+                </div>
+              </div>
+              <span class="prime-agent-badge badge-active">ACTIVE</span>
+            </div>
+            <div class="agent-card-task-info">
+              <span class="agent-task-label">Task: Backend API</span>
+              <p class="agent-task-desc">Building FastAPI endpoints for subtitle processing</p>
+            </div>
+            <div class="agent-card-progress-wrap">
+              <div class="prime-track"><div class="prime-fill fill-cyan" style="width: 65%;"></div></div>
+              <span class="agent-progress-val">65%</span>
+            </div>
+            <div class="agent-card-footer">
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Tasks</span>
+                <span class="footer-meta-val">8/13</span>
+              </div>
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Time</span>
+                <span class="footer-meta-val" id="time-cd-02">00:18:32</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agent 3: Data Agent -->
+          <div class="prime-agent-card busy" data-agent-id="DA-03">
+            <div class="agent-card-top">
+              <div class="agent-card-identity">
+                <div class="agent-card-icon icon-data">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <ellipse cx="12" cy="5" rx="9" ry="3"></ellipse>
+                    <path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path>
+                    <path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path>
+                  </svg>
+                </div>
+                <div class="agent-card-meta">
+                  <div class="agent-card-name">DATA AGENT</div>
+                  <div class="agent-card-subid">ID: DA-03</div>
+                </div>
+              </div>
+              <span class="prime-agent-badge badge-busy">BUSY</span>
+            </div>
+            <div class="agent-card-task-info">
+              <span class="agent-task-label">Task: Data Collection</span>
+              <p class="agent-task-desc">Collecting and cleaning subtitle datasets</p>
+            </div>
+            <div class="agent-card-progress-wrap">
+              <div class="prime-track"><div class="prime-fill fill-amber" style="width: 40%;"></div></div>
+              <span class="agent-progress-val">40%</span>
+            </div>
+            <div class="agent-card-footer">
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Tasks</span>
+                <span class="footer-meta-val">5/12</span>
+              </div>
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Time</span>
+                <span class="footer-meta-val" id="time-da-03">00:22:11</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agent 4: Testing Agent -->
+          <div class="prime-agent-card standby" data-agent-id="TS-04">
+            <div class="agent-card-top">
+              <div class="agent-card-identity">
+                <div class="agent-card-icon icon-test">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    <polyline points="9 12 11 14 15 10"></polyline>
+                  </svg>
+                </div>
+                <div class="agent-card-meta">
+                  <div class="agent-card-name">TESTING AGENT</div>
+                  <div class="agent-card-subid">ID: TS-04</div>
+                </div>
+              </div>
+              <span class="prime-agent-badge badge-standby">STANDBY</span>
+            </div>
+            <div class="agent-card-task-info">
+              <span class="agent-task-label">Task: Pending</span>
+              <p class="agent-task-desc">Waiting for code to be ready</p>
+            </div>
+            <div class="agent-card-progress-wrap">
+              <div class="prime-track"><div class="prime-fill fill-purple" style="width: 0%;"></div></div>
+              <span class="agent-progress-val">0%</span>
+            </div>
+            <div class="agent-card-footer">
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Tasks</span>
+                <span class="footer-meta-val">0/0</span>
+              </div>
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Time</span>
+                <span class="footer-meta-val">--:--:--</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Agent 5: Deploy Agent -->
+          <div class="prime-agent-card idle" data-agent-id="DP-05">
+            <div class="agent-card-top">
+              <div class="agent-card-identity">
+                <div class="agent-card-icon icon-deploy">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path>
+                    <polyline points="12 12 12 8 16 8"></polyline>
+                  </svg>
+                </div>
+                <div class="agent-card-meta">
+                  <div class="agent-card-name">DEPLOY AGENT</div>
+                  <div class="agent-card-subid">ID: DP-05</div>
+                </div>
+              </div>
+              <span class="prime-agent-badge badge-idle">IDLE</span>
+            </div>
+            <div class="agent-card-task-info">
+              <span class="agent-task-label">Task: Pending</span>
+              <p class="agent-task-desc">Waiting for testing to be completed</p>
+            </div>
+            <div class="agent-card-progress-wrap">
+              <div class="prime-track"><div class="prime-fill fill-slate" style="width: 0%;"></div></div>
+              <span class="agent-progress-val">0%</span>
+            </div>
+            <div class="agent-card-footer">
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Tasks</span>
+                <span class="footer-meta-val">0/0</span>
+              </div>
+              <div class="agent-footer-col">
+                <span class="footer-meta-label">Time</span>
+                <span class="footer-meta-val">--:--:--</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- ================= 2. MIDDLE TWO-COLUMN + COMMS STREAM ROW ================= -->
+      <div class="prime-middle-split-row">
+        
+        <!-- Left Side: Mission Overview & Task Overview Grid -->
+        <div class="prime-middle-left-col">
+          
+          <!-- Mission Overview Card -->
+          <div class="prime-hud-card card-mission-overview">
+            <div class="prime-card-header">
+              <span class="prime-card-title">MISSION OVERVIEW</span>
+            </div>
+            
+            <div class="mission-overview-body">
+              <!-- Radial Dial Progress -->
+              <div class="mission-dial-wrapper">
+                <div class="mission-dial-graphic">
+                  <svg width="110" height="110" viewBox="0 0 120 120">
+                    <circle class="dial-bg-track" cx="60" cy="60" r="50"></circle>
+                    <circle class="dial-mid-track" cx="60" cy="60" r="42"></circle>
+                    <circle class="dial-progress-bar" cx="60" cy="60" r="50" stroke-dasharray="314" stroke-dashoffset="88"></circle>
+                    <circle class="dial-center-node" cx="60" cy="60" r="4"></circle>
+                  </svg>
+                  <div class="dial-center-text">
+                    <span class="dial-big-val">72%</span>
+                    <span class="dial-sub-val">MISSION PROGRESS</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Objective & Milestones Checklist -->
+              <div class="mission-details-wrapper">
+                <div class="mission-objective-block">
+                  <span class="hud-mini-label">OBJECTIVE</span>
+                  <p class="mission-objective-desc">
+                    Build a robust AI-powered subtitle generation platform with multi-language support and high accuracy.
+                  </p>
+                </div>
+
+                <div class="mission-milestones-list">
+                  <div class="milestone-item completed">
+                    <div class="milestone-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg></div>
+                    <span class="milestone-name">Research & Planning</span>
+                    <span class="milestone-tag tag-completed">COMPLETED</span>
+                  </div>
+                  <div class="milestone-item in-progress">
+                    <div class="milestone-icon dot-cyan"></div>
+                    <span class="milestone-name">Data Collection</span>
+                    <span class="milestone-tag tag-inprogress">IN PROGRESS</span>
+                  </div>
+                  <div class="milestone-item in-progress">
+                    <div class="milestone-icon dot-cyan"></div>
+                    <span class="milestone-name">Development</span>
+                    <span class="milestone-tag tag-inprogress">IN PROGRESS</span>
+                  </div>
+                  <div class="milestone-item pending">
+                    <div class="milestone-icon dot-grey"></div>
+                    <span class="milestone-name">Testing & Validation</span>
+                    <span class="milestone-tag tag-pending">PENDING</span>
+                  </div>
+                  <div class="milestone-item pending">
+                    <div class="milestone-icon dot-grey"></div>
+                    <span class="milestone-name">Deployment</span>
+                    <span class="milestone-tag tag-pending">PENDING</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Task Overview Card -->
+          <div class="prime-hud-card card-task-overview">
+            <div class="prime-card-header task-header-row">
+              <span class="prime-card-title">TASK OVERVIEW</span>
+              <div class="task-filter-tabs" id="task-filter-tabs">
+                <button class="task-tab active" data-filter="all">ALL TASKS</button>
+                <button class="task-tab" data-filter="pending">PENDING</button>
+                <button class="task-tab" data-filter="in-progress">IN PROGRESS</button>
+                <button class="task-tab" data-filter="completed">COMPLETED</button>
+                <button class="task-tab" data-filter="failed">FAILED</button>
+              </div>
+            </div>
+
+            <div class="task-table-container">
+              <table class="prime-task-table" id="prime-task-table">
+                <thead>
+                  <tr>
+                    <th>TASK</th>
+                    <th>AGENT</th>
+                    <th>STATUS</th>
+                    <th>PROGRESS</th>
+                  </tr>
+                </thead>
+                <tbody id="prime-task-tbody">
+                  <tr data-status="completed">
+                    <td class="col-task-name">Research subtitle tools</td>
+                    <td class="col-agent">Research Agent</td>
+                    <td><span class="status-tag tag-completed">COMPLETED</span></td>
+                    <td class="col-progress">
+                      <div class="table-progress-wrap">
+                        <div class="table-track"><div class="table-fill fill-cyan" style="width: 100%;"></div></div>
+                        <span>100%</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-status="completed">
+                    <td class="col-task-name">Analyze APIs</td>
+                    <td class="col-agent">Research Agent</td>
+                    <td><span class="status-tag tag-completed">COMPLETED</span></td>
+                    <td class="col-progress">
+                      <div class="table-progress-wrap">
+                        <div class="table-track"><div class="table-fill fill-cyan" style="width: 100%;"></div></div>
+                        <span>100%</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-status="in-progress">
+                    <td class="col-task-name">Collect datasets</td>
+                    <td class="col-agent">Data Agent</td>
+                    <td><span class="status-tag tag-inprogress">IN PROGRESS</span></td>
+                    <td class="col-progress">
+                      <div class="table-progress-wrap">
+                        <div class="table-track"><div class="table-fill fill-cyan" style="width: 40%;"></div></div>
+                        <span>40%</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-status="in-progress">
+                    <td class="col-task-name">Design database schema</td>
+                    <td class="col-agent">Data Agent</td>
+                    <td><span class="status-tag tag-inprogress">IN PROGRESS</span></td>
+                    <td class="col-progress">
+                      <div class="table-progress-wrap">
+                        <div class="table-track"><div class="table-fill fill-cyan" style="width: 60%;"></div></div>
+                        <span>60%</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-status="in-progress">
+                    <td class="col-task-name">Build API endpoints</td>
+                    <td class="col-agent">Code Agent</td>
+                    <td><span class="status-tag tag-inprogress">IN PROGRESS</span></td>
+                    <td class="col-progress">
+                      <div class="table-progress-wrap">
+                        <div class="table-track"><div class="table-fill fill-cyan" style="width: 65%;"></div></div>
+                        <span>65%</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-status="in-progress">
+                    <td class="col-task-name">Implement processing pipeline</td>
+                    <td class="col-agent">Code Agent</td>
+                    <td><span class="status-tag tag-inprogress">IN PROGRESS</span></td>
+                    <td class="col-progress">
+                      <div class="table-progress-wrap">
+                        <div class="table-track"><div class="table-fill fill-cyan" style="width: 30%;"></div></div>
+                        <span>30%</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-status="pending">
+                    <td class="col-task-name">Write unit tests</td>
+                    <td class="col-agent">Testing Agent</td>
+                    <td><span class="status-tag tag-pending">PENDING</span></td>
+                    <td class="col-progress">
+                      <div class="table-progress-wrap">
+                        <div class="table-track"><div class="table-fill fill-slate" style="width: 0%;"></div></div>
+                        <span>0%</span>
+                      </div>
+                    </td>
+                  </tr>
+                  <tr data-status="pending">
+                    <td class="col-task-name">Deploy to production</td>
+                    <td class="col-agent">Deploy Agent</td>
+                    <td><span class="status-tag tag-pending">PENDING</span></td>
+                    <td class="col-progress">
+                      <div class="table-progress-wrap">
+                        <div class="table-track"><div class="table-fill fill-slate" style="width: 0%;"></div></div>
+                        <span>0%</span>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Side: Full-Height Agent Communications Event Stream -->
+        <div class="prime-middle-right-col">
+          <div class="prime-hud-card card-agent-communications">
+            <div class="prime-card-header">
+              <div class="header-icon-title">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                </svg>
+                <span class="prime-card-title">AGENT COMMUNICATIONS</span>
+              </div>
+              <div class="comms-filter-dropdown-wrap">
+                <select id="comms-filter-select" class="prime-select">
+                  <option value="all">ALL</option>
+                  <option value="request">REQUESTS</option>
+                  <option value="response">RESPONSES</option>
+                  <option value="command">COMMANDS</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="prime-comms-scroll-list" id="prime-comms-list">
+              
+              <!-- Comms item 1 -->
+              <div class="prime-comm-item" data-type="request">
+                <span class="comm-time">11:41:53</span>
+                <div class="comm-icon-bubble">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                </div>
+                <div class="comm-body">
+                  <div class="comm-route-row">
+                    <span class="comm-agent-route">CODE AGENT &rarr; RESEARCH AGENT</span>
+                    <span class="comm-pill pill-request">REQUEST</span>
+                  </div>
+                  <p class="comm-msg-text">Requesting API documentation for Whisper and Faster-Whisper</p>
+                </div>
+              </div>
+
+              <!-- Comms item 2 -->
+              <div class="prime-comm-item" data-type="response">
+                <span class="comm-time">11:41:55</span>
+                <div class="comm-icon-bubble">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </div>
+                <div class="comm-body">
+                  <div class="comm-route-row">
+                    <span class="comm-agent-route">RESEARCH AGENT &rarr; CODE AGENT</span>
+                    <span class="comm-pill pill-response">RESPONSE</span>
+                  </div>
+                  <p class="comm-msg-text">Shared API docs for Whisper, Faster-Whisper</p>
+                </div>
+              </div>
+
+              <!-- Comms item 3 -->
+              <div class="prime-comm-item" data-type="request">
+                <span class="comm-time">11:42:01</span>
+                <div class="comm-icon-bubble">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                </div>
+                <div class="comm-body">
+                  <div class="comm-route-row">
+                    <span class="comm-agent-route">DATA AGENT &rarr; RESEARCH AGENT</span>
+                    <span class="comm-pill pill-request">REQUEST</span>
+                  </div>
+                  <p class="comm-msg-text">Requesting dataset sources for multilingual subtitles</p>
+                </div>
+              </div>
+
+              <!-- Comms item 4 -->
+              <div class="prime-comm-item" data-type="response">
+                <span class="comm-time">11:42:03</span>
+                <div class="comm-icon-bubble">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                </div>
+                <div class="comm-body">
+                  <div class="comm-route-row">
+                    <span class="comm-agent-route">RESEARCH AGENT &rarr; DATA AGENT</span>
+                    <span class="comm-pill pill-response">RESPONSE</span>
+                  </div>
+                  <p class="comm-msg-text">Shared 15 dataset sources from OpenSubtitles, Tatoeba</p>
+                </div>
+              </div>
+
+              <!-- Comms item 5 -->
+              <div class="prime-comm-item" data-type="request">
+                <span class="comm-time">11:42:08</span>
+                <div class="comm-icon-bubble">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                </div>
+                <div class="comm-body">
+                  <div class="comm-route-row">
+                    <span class="comm-agent-route">CODE AGENT &rarr; DATA AGENT</span>
+                    <span class="comm-pill pill-request">REQUEST</span>
+                  </div>
+                  <p class="comm-msg-text">Requesting sample data format for preprocessing pipeline</p>
+                </div>
+              </div>
+
+              <!-- Comms item 6 -->
+              <div class="prime-comm-item" data-type="response">
+                <span class="comm-time">11:42:10</span>
+                <div class="comm-icon-bubble">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"></ellipse><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"></path><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"></path></svg>
+                </div>
+                <div class="comm-body">
+                  <div class="comm-route-row">
+                    <span class="comm-agent-route">DATA AGENT &rarr; CODE AGENT</span>
+                    <span class="comm-pill pill-response">RESPONSE</span>
+                  </div>
+                  <p class="comm-msg-text">Shared JSON schema and sample dataset</p>
+                </div>
+              </div>
+
+              <!-- Comms item 7 -->
+              <div class="prime-comm-item" data-type="command">
+                <span class="comm-time">11:42:15</span>
+                <div class="comm-icon-bubble">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path><polyline points="9 12 11 14 15 10"></polyline></svg>
+                </div>
+                <div class="comm-body">
+                  <div class="comm-route-row">
+                    <span class="comm-agent-route">TARS PRIME &rarr; TESTING AGENT</span>
+                    <span class="comm-pill pill-command">COMMAND</span>
+                  </div>
+                  <p class="comm-msg-text">Preparing test suite for subtitle validation</p>
+                </div>
+              </div>
+
+            </div>
+
+            <div class="prime-comms-footer">
+              <button class="btn-prime-comms-full" id="btn-view-full-comms">VIEW FULL COMMUNICATION LOG</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- ================= 3. BOTTOM TELEMETRY ROW ================= -->
+      <div class="prime-bottom-telemetry-row">
+        
+        <!-- System Resources Card with Waveform Sparklines -->
+        <div class="prime-hud-card card-prime-resources">
+          <div class="prime-card-header">
+            <div class="header-icon-title">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
+              <span class="prime-card-title">SYSTEM RESOURCES</span>
+            </div>
+          </div>
+          <div class="prime-resource-sparklines-grid">
+            <div class="sparkline-box">
+              <div class="spark-label-row">
+                <span class="spark-name">CPU</span>
+                <span class="spark-val" id="prime-val-cpu">42%</span>
+              </div>
+              <canvas id="spark-canvas-cpu" class="spark-canvas" width="100" height="32"></canvas>
+            </div>
+            <div class="sparkline-box">
+              <div class="spark-label-row">
+                <span class="spark-name">MEMORY</span>
+                <span class="spark-val" id="prime-val-mem">58%</span>
+              </div>
+              <canvas id="spark-canvas-mem" class="spark-canvas" width="100" height="32"></canvas>
+            </div>
+            <div class="sparkline-box">
+              <div class="spark-label-row">
+                <span class="spark-name">GPU</span>
+                <span class="spark-val" id="prime-val-gpu">31%</span>
+              </div>
+              <canvas id="spark-canvas-gpu" class="spark-canvas" width="100" height="32"></canvas>
+            </div>
+            <div class="sparkline-box">
+              <div class="spark-label-row">
+                <span class="spark-name">NETWORK</span>
+                <span class="spark-val" id="prime-val-net">68%</span>
+              </div>
+              <canvas id="spark-canvas-net" class="spark-canvas" width="100" height="32"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Activity Feed Card -->
+        <div class="prime-hud-card card-prime-activity">
+          <div class="prime-card-header">
+            <span class="prime-card-title">ACTIVITY FEED</span>
+            <button class="btn-prime-pill-action" id="btn-prime-view-all-activity">VIEW ALL</button>
+          </div>
+          <div class="prime-activity-list" id="prime-activity-list">
+            <div class="activity-item">
+              <span class="activity-time">11:42:15</span>
+              <span class="activity-text">Mission progress updated: 72%</span>
+            </div>
+            <div class="activity-item">
+              <span class="activity-time">11:42:10</span>
+              <span class="activity-text">Data Agent collected 500 new subtitle samples</span>
+            </div>
+            <div class="activity-item">
+              <span class="activity-time">11:42:05</span>
+              <span class="activity-text">Code Agent completed API authentication module</span>
+            </div>
+            <div class="activity-item">
+              <span class="activity-time">11:41:58</span>
+              <span class="activity-text">Research Agent found 3 new relevant datasets</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Outputs Card -->
+        <div class="prime-hud-card card-prime-outputs">
+          <div class="prime-card-header">
+            <span class="prime-card-title">RECENT OUTPUTS</span>
+            <button class="btn-prime-pill-action" id="btn-prime-view-all-outputs">VIEW ALL</button>
+          </div>
+          <div class="prime-outputs-list" id="prime-outputs-list">
+            <div class="output-file-item">
+              <div class="output-file-info">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span class="output-file-name">API_Documentation.md</span>
+              </div>
+              <span class="output-file-time">11:41 AM</span>
+            </div>
+            <div class="output-file-item">
+              <div class="output-file-info">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span class="output-file-name">Database_Schema.sql</span>
+              </div>
+              <span class="output-file-time">11:40 AM</span>
+            </div>
+            <div class="output-file-item">
+              <div class="output-file-info">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span class="output-file-name">Dataset_Sources.xlsx</span>
+              </div>
+              <span class="output-file-time">11:38 AM</span>
+            </div>
+            <div class="output-file-item">
+              <div class="output-file-info">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                <span class="output-file-name">Processing_Pipeline.py</span>
+              </div>
+              <span class="output-file-time">11:35 AM</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+
+    <!-- Bottom TARS PRIME Interactive Console Bar -->
+    <footer class="prime-bottom-console">
+      <div class="prime-console-identity">
+        <div class="prime-quantum-logo-small">
+          <canvas id="prime-console-logo" width="22" height="22"></canvas>
+        </div>
+        <span class="prime-console-title">TARS PRIME</span>
+        <span class="prime-state-tag">STATE: MONITORING</span>
+        <canvas id="prime-audio-sine-canvas" class="prime-audio-sine-canvas" width="140" height="24"></canvas>
+      </div>
+
+      <div class="prime-console-input-wrap">
+        <input type="text" id="prime-command-input" class="prime-command-input" placeholder="Enter command for TARS PRIME..." autocomplete="off">
+        <button id="btn-prime-send" class="btn-prime-console-action" title="Send (Enter)">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <div class="prime-console-voice-controls">
+        <button id="btn-prime-mic" class="btn-prime-mic-action" title="Hold Space to Talk (or Click)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+        <span class="prime-voice-hint">Press <span class="key-badge">Space</span> to speak</span>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- =========================================================================
+       POPUP 1: ADD CONNECTED AGENT MODAL
+       ========================================================================= -->
+  <div id="modal-add-agent" class="prime-modal-backdrop hidden">
+    <div class="prime-modal-dialog prime-modal-add">
+      <div class="prime-modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="16"></line>
+              <line x1="8" y1="12" x2="16" y2="12"></line>
+            </svg>
+          </div>
+          <div>
+            <h3 class="prime-modal-title">DEPLOY NEW AGENT</h3>
+            <span class="prime-modal-subtitle">Configure node parameters and assign mission directive</span>
+          </div>
+        </div>
+        <button id="btn-close-add-modal" class="btn-modal-close" title="Close (Esc)">&times;</button>
+      </div>
+
+      <form id="form-add-agent" class="prime-modal-body">
+        <div class="form-row-grid">
+          <div class="form-group">
+            <label class="form-label" for="agent-input-name">AGENT NAME / ROLE</label>
+            <input type="text" id="agent-input-name" class="prime-form-input" placeholder="e.g. SECURITY SENTINEL" required autocomplete="off">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="agent-input-id">SYSTEM ID</label>
+            <input type="text" id="agent-input-id" class="prime-form-input" placeholder="e.g. SC-06" required autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">PRESET AGENT ARCHETYPE</label>
+          <div class="archetype-chips" id="archetype-chips">
+            <button type="button" class="archetype-chip active" data-role="security" data-name="SECURITY AGENT" data-id="SC-06" data-task="Network vulnerability scanning & penetration testing" data-icon="shield">🛡️ Security</button>
+            <button type="button" class="archetype-chip" data-role="vision" data-name="VISION AGENT" data-id="VS-07" data-task="OCR frame parsing & visual subtitle alignment" data-icon="eye">👁️ Vision</button>
+            <button type="button" class="archetype-chip" data-role="audio" data-name="AUDIO AGENT" data-id="AU-08" data-task="Audio separation & multilingual Whisper transcription" data-icon="mic">🎙️ Audio</button>
+            <button type="button" class="archetype-chip" data-role="optimizer" data-name="OPTIMIZER AGENT" data-id="OP-09" data-task="Model latency quantization & memory pruning" data-icon="zap">⚡ Optimizer</button>
+            <button type="button" class="archetype-chip" data-role="db" data-name="DATABASE AGENT" data-id="DB-10" data-task="PostgreSQL Vector index sharding & sync" data-icon="database">💾 DB Sync</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="agent-input-task">ASSIGNED MISSION DIRECTIVE / TASK</label>
+          <textarea id="agent-input-task" class="prime-form-textarea" rows="2" placeholder="Describe the autonomous operational mission for this agent..." required></textarea>
+        </div>
+
+        <div class="form-row-grid">
+          <div class="form-group">
+            <label class="form-label" for="agent-select-status">INITIAL STATUS</label>
+            <select id="agent-select-status" class="prime-form-select">
+              <option value="active" selected>ACTIVE (Operational)</option>
+              <option value="busy">BUSY (High Compute)</option>
+              <option value="standby">STANDBY (Awaiting Code)</option>
+              <option value="idle">IDLE (Queue Ready)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="agent-input-cpu">CPU THREAD ALLOCATION: <span id="agent-cpu-val" class="text-cyan">4 Cores (50%)</span></label>
+            <input type="range" id="agent-input-cpu" class="prime-range" min="1" max="8" value="4">
+          </div>
+        </div>
+
+        <div class="prime-modal-footer">
+          <button type="button" id="btn-cancel-add-agent" class="btn-prime-secondary">CANCEL</button>
+          <button type="submit" id="btn-submit-add-agent" class="btn-prime-primary">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+            <span>DEPLOY TO CLUSTER</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       POPUP 2: VIEW ALL CONNECTED AGENTS (ROSTER & CLUSTER MANAGER)
+       ========================================================================= -->
+  <div id="modal-view-all-agents" class="prime-modal-backdrop hidden">
+    <div class="prime-modal-dialog prime-modal-roster">
+      <div class="prime-modal-header">
+        <div class="modal-title-wrap">
+          <div class="modal-icon-badge">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="7" height="7"></rect>
+              <rect x="14" y="3" width="7" height="7"></rect>
+              <rect x="14" y="14" width="7" height="7"></rect>
+              <rect x="3" y="14" width="7" height="7"></rect>
+            </svg>
+          </div>
+          <div>
+            <h3 class="prime-modal-title">CONNECTED AGENTS ROSTER</h3>
+            <span class="prime-modal-subtitle">Live multi-agent cluster telemetry & resource allocation</span>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btn-roster-add-new" class="btn-prime-pill-action">+ DEPLOY NEW</button>
+          <button id="btn-close-roster-modal" class="btn-modal-close" title="Close (Esc)">&times;</button>
+        </div>
+      </div>
+
+      <div class="prime-modal-body roster-body">
+        
+        <!-- Cluster Health Quick Summary Cards -->
+        <div class="roster-metrics-strip">
+          <div class="roster-metric-card">
+            <span class="metric-lbl">TOTAL AGENTS</span>
+            <span class="metric-val text-cyan" id="roster-count-total">5</span>
+          </div>
+          <div class="roster-metric-card">
+            <span class="metric-lbl">ACTIVE / BUSY</span>
+            <span class="metric-val text-green" id="roster-count-active">3</span>
+          </div>
+          <div class="roster-metric-card">
+            <span class="metric-lbl">STANDBY / IDLE</span>
+            <span class="metric-val text-slate" id="roster-count-idle">2</span>
+          </div>
+          <div class="roster-metric-card">
+            <span class="metric-lbl">CLUSTER HEALTH</span>
+            <span class="metric-val text-cyan">99.2%</span>
+          </div>
+          <div class="roster-metric-card">
+            <span class="metric-lbl">THROUGHPUT</span>
+            <span class="metric-val text-cyan">42 tasks/hr</span>
+          </div>
+        </div>
+
+        <!-- Filter & Search Bar -->
+        <div class="roster-controls-row">
+          <div class="roster-filter-tabs" id="roster-filter-tabs">
+            <button class="roster-tab active" data-status="all">ALL (<span id="tab-cnt-all">5</span>)</button>
+            <button class="roster-tab" data-status="active">ACTIVE (<span id="tab-cnt-active">2</span>)</button>
+            <button class="roster-tab" data-status="busy">BUSY (<span id="tab-cnt-busy">1</span>)</button>
+            <button class="roster-tab" data-status="standby">STANDBY (<span id="tab-cnt-standby">1</span>)</button>
+            <button class="roster-tab" data-status="idle">IDLE (<span id="tab-cnt-idle">1</span>)</button>
+          </div>
+          <div class="roster-search-wrap">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="roster-search-input" class="roster-search-input" placeholder="Filter agents by name, ID, or task...">
+          </div>
+        </div>
+
+        <!-- Full Roster Table / Card List -->
+        <div class="roster-table-wrapper">
+          <table class="prime-roster-table" id="prime-roster-table">
+            <thead>
+              <tr>
+                <th>AGENT IDENTITY</th>
+                <th>STATUS</th>
+                <th>CURRENT DIRECTIVE / TASK</th>
+                <th>PROGRESS</th>
+                <th>TASKS</th>
+                <th>RUNTIME</th>
+                <th>ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody id="prime-roster-tbody">
+              <!-- Dynamically populated / synchronized with connected agents list -->
+            </tbody>
+          </table>
+        </div>
+
+      </div>
+
+      <div class="prime-modal-footer roster-footer">
+        <span class="roster-footer-hint">Click any agent action to dynamically reassign tasks or pause thread compute</span>
+        <button type="button" id="btn-close-roster-btn" class="btn-prime-secondary">CLOSE ROSTER</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       POPUP 3: INDIVIDUAL AGENT PROFILE & INSPECTION MODAL
+       ========================================================================= -->
+  <div id="modal-agent-profile" class="prime-modal-backdrop hidden">
+    <div class="prime-modal-dialog prime-modal-profile">
+      
+      <!-- Profile Header -->
+      <div class="prime-modal-header profile-header">
+        <div class="modal-title-wrap">
+          <div class="agent-profile-avatar-badge" id="profile-icon-badge">
+            <!-- Dynamic SVG icon -->
+          </div>
+          <div>
+            <div class="profile-header-name-row">
+              <h3 class="prime-modal-title" id="profile-agent-name">RESEARCH AGENT</h3>
+              <span class="prime-agent-badge badge-active" id="profile-agent-status">ACTIVE</span>
+              <span class="profile-role-tag" id="profile-agent-role">RESEARCH & ANALYSIS</span>
+            </div>
+            <div class="profile-header-submeta">
+              <span class="submeta-item">SYSTEM ID: <strong id="profile-agent-id" class="text-cyan">RS-01</strong></span>
+              <span class="submeta-sep">•</span>
+              <span class="submeta-item">UPTIME: <strong id="profile-agent-uptime">00:12:45</strong></span>
+              <span class="submeta-sep">•</span>
+              <span class="submeta-item">CPU: <strong id="profile-agent-cpu" class="text-cyan">4 Cores</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btn-profile-toggle-status" class="btn-prime-pill-action">PAUSE COMPUTE</button>
+          <button id="btn-close-profile-modal" class="btn-modal-close" title="Close (Esc)">&times;</button>
+        </div>
+      </div>
+
+      <!-- Profile Body (2-Column Grid) -->
+      <div class="prime-modal-body profile-body-grid">
+        
+        <!-- Left Column: Directive, Sub-Tasks & Telemetry -->
+        <div class="profile-col-left">
+          
+          <!-- Directive Card -->
+          <div class="profile-section-card">
+            <div class="profile-sec-header">
+              <span class="profile-sec-title">MISSION DIRECTIVE & SCOPE</span>
+              <button id="btn-profile-edit-task" class="btn-profile-mini-action">EDIT DIRECTIVE</button>
+            </div>
+            <div class="profile-directive-box">
+              <div class="directive-headline" id="profile-task-headline">Market Research & Tool Evaluation</div>
+              <p class="directive-desc" id="profile-task-desc">Analyze competitive subtitle tools, speech recognition APIs, and real-time WebGL audio rendering technologies.</p>
+            </div>
+
+            <div class="profile-progress-block">
+              <div class="progress-meta-row">
+                <span class="progress-lbl">OVERALL COMPLETION</span>
+                <span class="progress-pct text-cyan" id="profile-progress-pct">84%</span>
+              </div>
+              <div class="prime-track" style="height: 6px;">
+                <div class="prime-fill fill-cyan" id="profile-progress-fill" style="width: 84%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-Tasks Checklist -->
+          <div class="profile-section-card">
+            <div class="profile-sec-header">
+              <span class="profile-sec-title">ACTIVE SUB-TASKS</span>
+              <span class="profile-task-ratio" id="profile-tasks-ratio">12 / 15 Completed</span>
+            </div>
+            <div class="profile-subtasks-list" id="profile-subtasks-list">
+              <!-- Dynamically populated subtasks -->
+            </div>
+          </div>
+
+          <!-- Hardware Telemetry Meters -->
+          <div class="profile-section-card">
+            <div class="profile-sec-header">
+              <span class="profile-sec-title">NODE COMPUTE TELEMETRY</span>
+              <span class="profile-telemetry-badge text-green">HEALTH NOMINAL</span>
+            </div>
+            <div class="profile-telemetry-grid">
+              <div class="telemetry-gauge-card">
+                <span class="tg-label">CPU LOAD</span>
+                <span class="tg-val text-cyan" id="profile-telemetry-cpu">64%</span>
+                <div class="prime-track" style="height: 3px; margin-top: 4px;"><div class="prime-fill fill-cyan" style="width: 64%;"></div></div>
+              </div>
+              <div class="telemetry-gauge-card">
+                <span class="tg-label">VRAM ALLOC</span>
+                <span class="tg-val text-cyan" id="profile-telemetry-mem">1.8 GB</span>
+                <div class="prime-track" style="height: 3px; margin-top: 4px;"><div class="prime-fill fill-cyan" style="width: 45%;"></div></div>
+              </div>
+              <div class="telemetry-gauge-card">
+                <span class="tg-label">LATENCY</span>
+                <span class="tg-val text-cyan" id="profile-telemetry-lat">32 ms</span>
+                <div class="prime-track" style="height: 3px; margin-top: 4px;"><div class="prime-fill fill-cyan" style="width: 25%;"></div></div>
+              </div>
+              <div class="telemetry-gauge-card">
+                <span class="tg-label">THROUGHPUT</span>
+                <span class="tg-val text-cyan">98.4%</span>
+                <div class="prime-track" style="height: 3px; margin-top: 4px;"><div class="prime-fill fill-cyan" style="width: 98%;"></div></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right Column: Live Comms, Execution Traces & Direct Dispatch -->
+        <div class="profile-col-right">
+          
+          <!-- Agent Communications & Logs Stream -->
+          <div class="profile-section-card profile-comms-card">
+            <div class="profile-sec-header">
+              <span class="profile-sec-title">AGENT TRANSMISSIONS & LOG TRACE</span>
+              <span class="live-dot-indicator"><span class="dot-pulse"></span> STREAMING</span>
+            </div>
+            <div class="profile-agent-logs-list" id="profile-agent-logs-list">
+              <!-- Dynamically populated logs for this agent -->
+            </div>
+          </div>
+
+          <!-- Direct Instruction Dispatch Console -->
+          <div class="profile-section-card profile-dispatch-card">
+            <div class="profile-sec-header">
+              <span class="profile-sec-title">DIRECT INSTRUCTION DISPATCH</span>
+              <span class="dispatch-hint">Priority Override</span>
+            </div>
+            <form id="form-profile-dispatch" class="profile-dispatch-form">
+              <input type="text" id="profile-dispatch-input" class="prime-form-input profile-dispatch-input" placeholder="Type direct instruction for this agent..." autocomplete="off" required>
+              <button type="submit" class="btn-prime-primary btn-dispatch-send">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"></path>
+                </svg>
+                <span>DISPATCH</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Node Lifecycle Actions -->
+          <div class="profile-bottom-actions">
+            <button type="button" id="btn-profile-terminate" class="btn-prime-secondary btn-terminate-danger">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10"></circle>
+                <line x1="15" y1="9" x2="9" y2="15"></line>
+                <line x1="9" y1="9" x2="15" y2="15"></line>
+              </svg>
+              <span>UNMOUNT / TERMINATE NODE</span>
+            </button>
+            <button type="button" id="btn-profile-close-btn" class="btn-prime-secondary">CLOSE PROFILE</button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
   </div>
 
   <!-- Scripts -->

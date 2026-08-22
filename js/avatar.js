@@ -282,6 +282,92 @@ class AIAvatarEngine {
     }
   }
 
+  // --- Cinematic Neural Matrix Zoom Transitions (Seamless Head / Cranial Core Focus) ---
+  zoomIntoNeuralMatrix(duration = 750, onMidpoint = null, onComplete = null) {
+    const startTime = performance.now();
+    const startScale = (this.material && this.material.uniforms && this.material.uniforms.uScale.value) || 0.98;
+    const targetScale = 6.4;
+    const startOffsetY = (this.material && this.material.uniforms && this.material.uniforms.uOffsetY.value) || -0.05;
+    const targetOffsetY = -1.40; // Precision target: Forehead / Cranial Neural Core
+    const startGlow = (this.material && this.material.uniforms && this.material.uniforms.uGlowIntensity.value) || 0.45;
+    const targetGlow = 2.4;
+    const canvasContainer = document.getElementById(this.containerId);
+    let midpointTriggered = false;
+
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1.0, elapsed / duration);
+      // Smooth sinusoidal ease-in-out
+      const ease = Math.sin((progress - 0.5) * Math.PI) * 0.5 + 0.5;
+
+      if (this.material && this.material.uniforms) {
+        this.material.uniforms.uScale.value = startScale + (targetScale - startScale) * ease;
+        this.material.uniforms.uOffsetY.value = startOffsetY + (targetOffsetY - startOffsetY) * ease;
+        this.material.uniforms.uGlowIntensity.value = startGlow + (targetGlow - startGlow) * Math.sin(progress * Math.PI);
+        this.material.uniforms.uDisplacementStrength.value = 0.010 + 0.038 * ease;
+      }
+
+      // Midpoint trigger to cross-fade dashboard smoothly before zoom completes
+      if (progress >= 0.58 && !midpointTriggered) {
+        midpointTriggered = true;
+        if (typeof onMidpoint === 'function') onMidpoint();
+      }
+
+      if (canvasContainer) {
+        if (progress > 0.70) {
+          const fadeProgress = (progress - 0.70) / 0.30;
+          canvasContainer.style.opacity = String(Math.max(0, 1.0 - fadeProgress));
+        } else {
+          canvasContainer.style.opacity = '1';
+        }
+      }
+
+      if (progress < 1.0) {
+        requestAnimationFrame(step);
+      } else {
+        if (canvasContainer) canvasContainer.style.opacity = '0';
+        if (typeof onComplete === 'function') onComplete();
+      }
+    };
+    requestAnimationFrame(step);
+  }
+
+  zoomOutOfNeuralMatrix(duration = 750, onComplete = null) {
+    const startTime = performance.now();
+    const startScale = 6.4;
+    const targetScale = 0.98;
+    const startOffsetY = -1.40;
+    const targetOffsetY = -0.05;
+    const canvasContainer = document.getElementById(this.containerId);
+    if (canvasContainer) canvasContainer.style.opacity = '1';
+
+    const step = (now) => {
+      const elapsed = now - startTime;
+      const progress = Math.min(1.0, elapsed / duration);
+      // Smooth cubic ease-out
+      const ease = 1.0 - Math.pow(1.0 - progress, 3.0);
+
+      if (this.material && this.material.uniforms) {
+        this.material.uniforms.uScale.value = startScale + (targetScale - startScale) * ease;
+        this.material.uniforms.uOffsetY.value = startOffsetY + (targetOffsetY - startOffsetY) * ease;
+        this.material.uniforms.uGlowIntensity.value = 0.45;
+        this.material.uniforms.uDisplacementStrength.value = 0.010;
+      }
+
+      if (progress < 1.0) {
+        requestAnimationFrame(step);
+      } else {
+        if (canvasContainer) canvasContainer.style.opacity = '1';
+        if (this.material && this.material.uniforms) {
+          this.material.uniforms.uScale.value = targetScale;
+          this.material.uniforms.uOffsetY.value = targetOffsetY;
+        }
+        if (typeof onComplete === 'function') onComplete();
+      }
+    };
+    requestAnimationFrame(step);
+  }
+
   // --- Speech & AI Actions ---
   speak(text, options = {}) {
     this.setState(AvatarState.SPEAKING);

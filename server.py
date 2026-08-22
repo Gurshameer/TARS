@@ -38,6 +38,64 @@ class RobustHandler(http.server.SimpleHTTPRequestHandler):
         except (ConnectionAbortedError, ConnectionResetError, BrokenPipeError):
             pass
 
+    def do_POST(self):
+        if self.path == '/api/stt':
+            try:
+                content_length = int(self.headers.get('Content-Length', 0))
+                post_data = self.rfile.read(content_length)
+                
+                # Check for audio transcription capability
+                transcript = ""
+                engine_used = "native"
+                
+                # Try local SpeechRecognition / Whisper if available
+                try:
+                    import speech_recognition as sr
+                    import io
+                    
+                    audio_bytes = post_data
+                    try:
+                        from pydub import AudioSegment
+                        seg = AudioSegment.from_file(io.BytesIO(post_data))
+                        wav_io = io.BytesIO()
+                        seg.export(wav_io, format="wav")
+                        wav_io.seek(0)
+                        audio_bytes = wav_io.read()
+                    except Exception:
+                        pass
+
+                    r = sr.Recognizer()
+                    with sr.AudioFile(io.BytesIO(audio_bytes)) as source:
+                        audio = r.record(source)
+                        transcript = r.recognize_google(audio)
+                        engine_used = "google_neural"
+                except Exception as e:
+                    pass
+
+                import json
+                self.send_response(200)
+                self.send_header('Content-Type', 'application/json')
+                self.send_header('Access-Control-Allow-Origin', '*')
+                self.end_headers()
+                response = json.dumps({"success": bool(transcript), "transcript": transcript, "engine": engine_used})
+                self.wfile.write(response.encode('utf-8'))
+            except Exception as e:
+                import json
+                self.send_response(500)
+                self.send_header('Content-Type', 'application/json')
+                self.end_headers()
+                self.wfile.write(json.dumps({"error": str(e)}).encode('utf-8'))
+            return
+        self.send_response(404)
+        self.end_headers()
+
+    def do_OPTIONS(self):
+        self.send_response(200)
+        self.send_header('Access-Control-Allow-Origin', '*')
+        self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+        self.send_header('Access-Control-Allow-Headers', 'Content-Type')
+        self.end_headers()
+
     def log_message(self, format, *args):
         # Clean formatted logging
         sys.stdout.write(f"[HTTP] {self.address_string()} - {format%args}\n")

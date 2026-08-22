@@ -132,48 +132,45 @@ class AvatarAudioEngine {
       return;
     }
 
-    // Cancel any previous speech
+    // Cancel previous speech queue
     window.speechSynthesis.cancel();
 
-    // Small timeout ensures Chrome/Edge speech queue is completely clear before new utterance
-    setTimeout(() => {
-      const cleanText = String(text).replace(/[^\w\s.,!?'"-]/g, ' ').trim();
-      if (!cleanText) {
-        if (options.onComplete) options.onComplete();
-        return;
-      }
+    const cleanText = String(text).replace(/[^\w\s.,!?'"-]/g, ' ').trim();
+    if (!cleanText) {
+      if (options.onComplete) options.onComplete();
+      return;
+    }
 
-      const utterance = new SpeechSynthesisUtterance(cleanText);
-      utterance.lang = 'en-US';
-      utterance.rate = 1.0;
-      utterance.pitch = 1.0;
-      utterance.volume = 1.0;
+    const utterance = new SpeechSynthesisUtterance(cleanText);
+    utterance.lang = 'en-US';
+    utterance.rate = 1.05;
+    utterance.pitch = 1.0;
+    utterance.volume = 1.0;
 
-      // Select clear voice
-      const voices = window.speechSynthesis.getVoices();
-      if (voices && voices.length > 0) {
-        const preferred = voices.find(v => (v.name.includes('Natural') || v.name.includes('David') || v.name.includes('Google US English') || v.name.includes('Guy')) && (v.lang === 'en-US' || v.lang.startsWith('en'))) ||
-                          voices.find(v => v.lang === 'en-US') ||
-                          voices.find(v => v.lang.startsWith('en'));
-        if (preferred) utterance.voice = preferred;
-      }
+    // Select crisp tactical voice
+    const voices = window.speechSynthesis.getVoices();
+    if (voices && voices.length > 0) {
+      const preferred = voices.find(v => (v.name.includes('Natural') || v.name.includes('David') || v.name.includes('Google US English') || v.name.includes('Guy')) && (v.lang === 'en-US' || v.lang.startsWith('en'))) ||
+                        voices.find(v => v.lang === 'en-US') ||
+                        voices.find(v => v.lang.startsWith('en'));
+      if (preferred) utterance.voice = preferred;
+    }
 
-      this.startSyntheticSpeech();
+    this.startSyntheticSpeech();
 
-      utterance.onend = () => {
-        this.stopSyntheticSpeech();
-        if (options.onComplete) options.onComplete();
-      };
+    utterance.onend = () => {
+      this.stopSyntheticSpeech();
+      if (options.onComplete) options.onComplete();
+    };
 
-      utterance.onerror = (e) => {
-        console.warn('TTS Speech Error:', e);
-        this.stopSyntheticSpeech();
-        if (options.onComplete) options.onComplete();
-      };
+    utterance.onerror = (e) => {
+      console.warn('TTS Speech Error:', e);
+      this.stopSyntheticSpeech();
+      if (options.onComplete) options.onComplete();
+    };
 
-      window.speechSynthesis.speak(utterance);
-      this.activeSource = 'tts';
-    }, 60);
+    window.speechSynthesis.speak(utterance);
+    this.activeSource = 'tts';
   }
 
   // Synthetic speech wave simulation (ensures lifelike speech modulation in all scenarios)
@@ -284,5 +281,181 @@ class AvatarAudioEngine {
       transient: this.transient || 0.0,
       source: this.activeSource
     };
+  }
+}
+
+/**
+ * High-End Neural Speech-to-Text Recognizer (Instant Real-Time Streaming & Fast Silence Detection)
+ */
+/**
+ * High-End Neural Speech-to-Text Recognizer (Real-Time Voice Streaming & Push-to-Talk Support)
+ */
+class NeuralSpeechRecognizer {
+  constructor(options = {}) {
+    this.onInterimResult = options.onInterimResult || (() => {});
+    this.onFinalResult = options.onFinalResult || (() => {});
+    this.onStateChange = options.onStateChange || (() => {});
+    
+    this.isListening = false;
+    this.isRecognizing = false;
+    this.speechRecognition = null;
+    this.latestRecognizedText = '';
+    this.silenceTimer = null;
+    this.silenceDelay = 1800; // Relaxed silence threshold so speech is never cut off prematurely
+    this.autoCommitOnSilence = true;
+    this.isProcessingFinal = false;
+  }
+
+  setupAndStartRecognition() {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      console.warn('[Neural STT]: Web Speech API is not supported in this browser environment.');
+      return;
+    }
+
+    try {
+      if (this.speechRecognition) {
+        try {
+          this.speechRecognition.onend = null;
+          this.speechRecognition.onerror = null;
+          this.speechRecognition.abort();
+        } catch (e) {}
+      }
+
+      this.speechRecognition = new SpeechRecognition();
+      this.speechRecognition.continuous = true;
+      this.speechRecognition.interimResults = true;
+      this.speechRecognition.maxAlternatives = 1;
+      this.speechRecognition.lang = 'en-US';
+
+      this.speechRecognition.onstart = () => {
+        this.isRecognizing = true;
+        console.log('[Neural STT]: Real-time speech stream active.');
+      };
+
+      this.speechRecognition.onresult = (evt) => {
+        if (!this.isListening) return;
+
+        let fullFinal = '';
+        let fullInterim = '';
+
+        for (let i = 0; i < evt.results.length; i++) {
+          const res = evt.results[i];
+          if (res && res[0] && res[0].transcript) {
+            if (res.isFinal) {
+              fullFinal += res[0].transcript + ' ';
+            } else {
+              fullInterim += res[0].transcript;
+            }
+          }
+        }
+
+        const combinedText = (fullFinal + fullInterim).trim();
+        if (combinedText) {
+          this.latestRecognizedText = combinedText;
+          // Deliver live text directly to input box for real-time conversion
+          this.onInterimResult(combinedText);
+
+          // Only auto-commit if enabled and not in push-to-talk mode
+          if (this.autoCommitOnSilence) {
+            if (this.silenceTimer) clearTimeout(this.silenceTimer);
+            this.silenceTimer = setTimeout(() => {
+              if (this.isListening && this.latestRecognizedText.trim().length > 0 && !this.isProcessingFinal) {
+                this.commitFinalResult(this.latestRecognizedText.trim());
+              }
+            }, this.silenceDelay);
+          }
+        }
+      };
+
+      this.speechRecognition.onerror = (e) => {
+        if (e.error === 'no-speech') {
+          return;
+        }
+        console.warn('[Neural STT Notice]:', e.error);
+        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+          this.isListening = false;
+          this.onStateChange(false);
+        }
+      };
+
+      this.speechRecognition.onend = () => {
+        this.isRecognizing = false;
+        if (this.isListening) {
+          setTimeout(() => {
+            if (this.isListening && !this.isRecognizing) {
+              try {
+                this.speechRecognition.start();
+              } catch (e) {
+                try {
+                  this.setupAndStartRecognition();
+                } catch (e2) {}
+              }
+            }
+          }, 40);
+        }
+      };
+
+      this.speechRecognition.start();
+    } catch (err) {
+      console.warn('[Neural STT]: Start failed:', err);
+    }
+  }
+
+  commitFinalResult(text) {
+    const clean = (text || this.latestRecognizedText || '').trim();
+    if (!clean || this.isProcessingFinal) return;
+    this.isProcessingFinal = true;
+    if (this.silenceTimer) clearTimeout(this.silenceTimer);
+    
+    this.latestRecognizedText = '';
+    this.stop(false);
+    
+    // Send finalized text to dialogue stream callback
+    this.onFinalResult(clean, 'neural-speech-engine');
+    
+    setTimeout(() => {
+      this.isProcessingFinal = false;
+    }, 200);
+  }
+
+  async start(autoCommit = true) {
+    if (this.isListening) return;
+    this.isListening = true;
+    this.autoCommitOnSilence = autoCommit;
+    this.latestRecognizedText = '';
+    this.isProcessingFinal = false;
+    if (this.silenceTimer) {
+      clearTimeout(this.silenceTimer);
+      this.silenceTimer = null;
+    }
+
+    this.setupAndStartRecognition();
+    this.onStateChange(true);
+  }
+
+  async stop(shouldCommit = true) {
+    const pendingText = (this.latestRecognizedText || '').trim();
+    this.isListening = false;
+    if (this.silenceTimer) {
+      clearTimeout(this.silenceTimer);
+      this.silenceTimer = null;
+    }
+
+    if (this.speechRecognition) {
+      try {
+        this.speechRecognition.onend = null;
+        this.speechRecognition.onerror = null;
+        this.speechRecognition.stop();
+      } catch (e) {}
+    }
+    this.isRecognizing = false;
+
+    this.onStateChange(false);
+
+    if (shouldCommit && pendingText && !this.isProcessingFinal) {
+      this.commitFinalResult(pendingText);
+    }
+    this.latestRecognizedText = '';
   }
 }
